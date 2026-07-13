@@ -121,7 +121,7 @@ function ProductDetail() {
             <div className="mb-6">
               <p className="text-xs uppercase text-muted-foreground mb-2">Variant</p>
               <div className="flex flex-wrap gap-2">
-                {variants.map((v, i) => (
+                {variants.map((v: { node: { id: string; title: string } }, i: number) => (
                   <button
                     key={v.node.id}
                     onClick={() => setVariantIndex(i)}
