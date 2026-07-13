@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Adult Money is a curated drop of fun gadgets, gizmos and random stuff for young adults with disposable income. New finds, weekly.",
       },
-      { name: "theme-color", content: "#1c3a24" },
+      { name: "theme-color", content: "#f7f2e0" },
       { property: "og:site_name", content: "Adult Money" },
       { property: "og:title", content: "Adult Money" },
       { property: "og:description", content: "Fun gadgets and random loot for young adults with disposable income." },
