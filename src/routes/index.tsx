@@ -22,8 +22,8 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Adult Money — Fun gadgets & random loot for grown-ups" },
-      { property: "og:title", content: "Adult Money" },
-      { property: "og:description", content: "Fun gadgets and random loot for young adults with disposable income." },
+      { property: "og:title", content: "Adult Money — Fun gadgets & random loot for grown-ups" },
+      { property: "og:description", content: "Adult Money is a curated drop of fun gadgets, gizmos and random stuff for young adults with disposable income. New finds, weekly." },
       { property: "og:url", content: "/" },
     ],
     links: [{ rel: "canonical", href: "/" }],
