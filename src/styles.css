@@ -100,3 +100,10 @@
 @utility shadow-hard {
   box-shadow: var(--shadow-hard);
 }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+@utility no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
