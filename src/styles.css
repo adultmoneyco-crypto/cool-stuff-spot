@@ -101,9 +101,7 @@
   box-shadow: var(--shadow-hard);
 }
 
-@utility no-scrollbar {
-  scrollbar-width: none;
-}
-@utility no-scrollbar::-webkit-scrollbar {
-  display: none;
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }
