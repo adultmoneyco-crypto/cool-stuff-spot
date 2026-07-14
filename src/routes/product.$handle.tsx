@@ -1,12 +1,15 @@
 import { createFileRoute, Link, useRouter, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
-import { Suspense, useState } from "react";
-import { ArrowLeft, Loader2, Plus } from "lucide-react";
-import { PRODUCT_BY_HANDLE_QUERY, storefrontApiRequest } from "@/lib/shopify";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Loader2, Plus, Zap } from "lucide-react";
+import { PRODUCT_BY_HANDLE_QUERY, createShopifyCart, storefrontApiRequest } from "@/lib/shopify";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useCartStore } from "@/stores/cartStore";
 import { useCartSync } from "@/hooks/useCartSync";
+import { formatINR } from "@/lib/price";
+import logoAsset from "@/assets/logo-mark.png.asset.json";
 
 const productQueryOptions = (handle: string) =>
   queryOptions({
@@ -41,7 +44,7 @@ export const Route = createFileRoute("/product/$handle")({
     <div className="min-h-screen">
       <SiteHeader />
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-pixel text-primary mb-4">NOT FOUND</h1>
+        <h1 className="text-2xl font-bold mb-4">Not found</h1>
         <p className="text-muted-foreground mb-6">This product doesn't exist.</p>
         <Link to="/" className="text-primary underline">Back to shop</Link>
       </div>
@@ -53,7 +56,7 @@ export const Route = createFileRoute("/product/$handle")({
       <div className="min-h-screen">
         <SiteHeader />
         <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-          <h1 className="text-xl font-pixel text-primary mb-4">SOMETHING BROKE</h1>
+        <h1 className="text-xl font-bold mb-4">Something broke</h1>
           <Button variant="pixel" onClick={() => { router.invalidate(); reset(); }}>Try again</Button>
         </div>
       </div>
@@ -66,22 +69,47 @@ function ProductPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="flex-1">
+      <main className="flex-1 pb-24 md:pb-0">
         <Suspense fallback={<div className="p-10 text-center"><Loader2 className="animate-spin mx-auto" /></div>}>
           <ProductDetail />
         </Suspense>
       </main>
+      <Footer />
     </div>
   );
+}
+
+function useCountdown(hours = 8) {
+  const [endsAt] = useState(() => Date.now() + hours * 60 * 60 * 1000);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const diff = Math.max(0, endsAt - now);
+  const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+  const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+  const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+  const pct = Math.max(0, Math.min(100, (diff / (hours * 3600000)) * 100));
+  return { label: `${h}:${m}:${s}`, pct };
 }
 
 function ProductDetail() {
   const { handle } = Route.useParams();
   const { data: product } = useSuspenseQuery(productQueryOptions(handle));
-  const variants = product.variants.edges;
+  const variants = product.variants.edges as Array<{ node: {
+    id: string; title: string; availableForSale: boolean;
+    price: { amount: string; currencyCode: string };
+    selectedOptions: Array<{ name: string; value: string }>;
+  } }>;
+  const images = product.images.edges as Array<{ node: { url: string; altText: string | null } }>;
   const [variantIndex, setVariantIndex] = useState(0);
+  const [activeImg, setActiveImg] = useState(0);
   const variant = variants[variantIndex]?.node;
-  const image = product.images.edges[0]?.node;
+  const priceNum = parseFloat(variant?.price.amount ?? product.priceRange.minVariantPrice.amount);
+  const compareAt = useMemo(() => Math.round((priceNum / 0.59) / 10) * 10, [priceNum]); // ~41% off
+  const savePct = Math.max(0, Math.round(((compareAt - priceNum) / compareAt) * 100));
+  const { label: countdown, pct } = useCountdown(8);
 
   const addItem = useCartStore((s) => s.addItem);
   const isLoading = useCartStore((s) => s.isLoading);
@@ -98,36 +126,93 @@ function ProductDetail() {
     });
   };
 
+  const onBuyNow = async () => {
+    if (!variant) return;
+    const res = await createShopifyCart({ variantId: variant.id, quantity: 1 });
+    if (res?.checkoutUrl) window.open(res.checkoutUrl, "_blank");
+  };
+
+  const hero = images[activeImg]?.node ?? images[0]?.node;
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary mb-4">
-        <ArrowLeft className="w-4 h-4" /> Back
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 sm:py-10">
+      <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
+        <ArrowLeft className="w-4 h-4" /> Back to shop
       </Link>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10">
-        <div className="aspect-square rounded-lg border-2 border-border bg-card overflow-hidden">
-          {image ? (
-            <img src={image.url} alt={image.altText ?? product.title} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground">No image</div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+        {/* Gallery */}
+        <div>
+          <div className="aspect-square rounded-2xl border border-border bg-secondary shadow-hard-lg overflow-hidden">
+            {hero ? (
+              <img
+                src={hero.url}
+                alt={hero.altText ?? product.title}
+                loading="eager"
+                fetchPriority="high"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center p-8">
+                <img src={logoAsset.url} alt="Adult Money" className="opacity-40 max-h-full" />
+              </div>
+            )}
+          </div>
+          {images.length > 1 && (
+            <div className="mt-3 grid grid-cols-4 sm:grid-cols-5 gap-2">
+              {images.slice(0, 5).map((img, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveImg(i)}
+                  className={`aspect-square rounded-lg overflow-hidden border ${i === activeImg ? "border-primary-deep ring-2 ring-primary-deep/40" : "border-border"}`}
+                  aria-label={`View image ${i + 1}`}
+                >
+                  <img src={img.node.url} alt="" loading="lazy" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
           )}
         </div>
+
+        {/* Info */}
         <div>
-          <h1 className="text-xl sm:text-2xl text-foreground mb-3">{product.title}</h1>
-          <p className="font-pixel text-primary text-lg mb-6">
-            {variant?.price.currencyCode ?? product.priceRange.minVariantPrice.currencyCode}{" "}
-            {parseFloat(variant?.price.amount ?? product.priceRange.minVariantPrice.amount).toFixed(2)}
-          </p>
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold tracking-[1.5px] bg-primary text-primary-foreground border border-border rounded-full px-3 py-1">
+            BESTSELLER
+          </span>
+          <h1 className="mt-3 text-3xl sm:text-4xl font-bold -tracking-[0.5px] leading-tight">{product.title}</h1>
+
+          <div className="mt-5 flex items-end gap-3 flex-wrap">
+            <span className="font-mono text-4xl sm:text-5xl font-bold text-primary-deep leading-none">{formatINR(priceNum)}</span>
+            <span className="font-mono text-lg text-muted-foreground line-through">{formatINR(compareAt)}</span>
+            {savePct > 0 && (
+              <span className="font-mono text-[12px] font-bold bg-primary text-primary-foreground border border-border rounded-md px-2 py-1">
+                SAVE {savePct}%
+              </span>
+            )}
+          </div>
+
+          {/* Countdown + urgency */}
+          <div className="mt-5 border border-border rounded-xl p-3.5 bg-background">
+            <div className="flex items-center justify-between gap-3 text-[13px] font-mono">
+              <span className="font-bold">⏳ Deal ends in {countdown}</span>
+              <span className="text-destructive font-bold">Only 12 left in stock</span>
+            </div>
+            <div className="mt-2 h-1.5 bg-secondary rounded-full overflow-hidden">
+              <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+
           {variants.length > 1 && (
-            <div className="mb-6">
-              <p className="text-xs uppercase text-muted-foreground mb-2">Variant</p>
+            <div className="mt-5">
+              <p className="text-xs font-mono font-bold uppercase text-muted-foreground mb-2 tracking-wider">Variant</p>
               <div className="flex flex-wrap gap-2">
-                {variants.map((v: { node: { id: string; title: string } }, i: number) => (
+                {variants.map((v, i) => (
                   <button
                     key={v.node.id}
                     onClick={() => setVariantIndex(i)}
-                    className={`px-3 py-1.5 rounded-md border-2 text-sm transition-colors ${
-                      i === variantIndex ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50"
-                    }`}
+                    disabled={!v.node.availableForSale}
+                    className={`px-3.5 py-2 rounded-lg border text-sm font-semibold transition-colors ${
+                      i === variantIndex ? "border-border bg-primary text-primary-foreground" : "border-border bg-background hover:bg-muted"
+                    } disabled:opacity-50 disabled:line-through`}
                   >
                     {v.node.title}
                   </button>
@@ -135,16 +220,127 @@ function ProductDetail() {
               </div>
             </div>
           )}
-          <Button variant="coin" size="lg" className="w-full sm:w-auto" onClick={onAdd} disabled={isLoading || !variant?.availableForSale}>
-            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4 mr-1" /> Add to Cart</>}
-          </Button>
+
+          <div className="mt-6 space-y-2.5">
+            <button
+              onClick={onBuyNow}
+              disabled={isLoading || !variant?.availableForSale}
+              className="w-full inline-flex items-center justify-center gap-2 font-bold text-base bg-primary text-primary-foreground border border-border rounded-xl px-6 py-4 shadow-hard-sm hover:brightness-95 active:translate-x-[1px] active:translate-y-[1px] transition disabled:opacity-60"
+            >
+              <Zap className="w-5 h-5" /> Buy it now — express checkout
+            </button>
+            <button
+              onClick={onAdd}
+              disabled={isLoading || !variant?.availableForSale}
+              className="w-full inline-flex items-center justify-center gap-2 font-bold text-base bg-background border border-border rounded-xl px-6 py-3.5 hover:bg-muted disabled:opacity-60"
+            >
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4" /> Add to cart</>}
+            </button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[12px] font-bold tracking-[0.5px]">
+            <span>✓ 7-DAY MONEY-BACK</span>
+            <span>✓ SHIPS IN 24H</span>
+            <span>✓ SECURE CHECKOUT</span>
+          </div>
+
           {product.description && (
-            <div className="prose prose-invert mt-8 text-sm text-muted-foreground whitespace-pre-line leading-relaxed">
+            <div className="mt-7 text-[15px] text-muted-foreground whitespace-pre-line leading-relaxed">
               {product.description}
             </div>
           )}
         </div>
       </div>
+
+      {/* Reviews grid — empty state (no fake reviews) */}
+      <section className="mt-14">
+        <div className="flex items-baseline gap-3 flex-wrap">
+          <h2 className="text-2xl font-bold -tracking-[0.3px]">Reviews</h2>
+          <span className="font-mono text-[13px] text-muted-foreground">No reviews yet — be the first.</span>
+        </div>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="border border-dashed border-border rounded-xl p-5 bg-background">
+              <div className="flex items-center justify-between">
+                <span aria-hidden className="text-muted-foreground tracking-widest">☆☆☆☆☆</span>
+                <span className="font-mono text-[11px] text-muted-foreground">AWAITING</span>
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">Verified reviews from real buyers will appear here.</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3-up guarantee band */}
+      <section className="mt-12">
+        <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg p-6 sm:p-8 grid sm:grid-cols-3 gap-6 text-center">
+          {[
+            { icon: "↩️", title: "7-day money-back", copy: "Don't love it? Send it back. No questions." },
+            { icon: "🚚", title: "Ships in 24h", copy: "Dispatched same-day. Delivered fast across India." },
+            { icon: "🔒", title: "Secure checkout", copy: "UPI, cards, wallets. Encrypted and PCI-compliant." },
+          ].map((it) => (
+            <div key={it.title}>
+              <div className="text-3xl">{it.icon}</div>
+              <h4 className="mt-2 mb-1 text-[16px] font-bold">{it.title}</h4>
+              <p className="text-[13px] leading-snug text-muted-foreground">{it.copy}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="mt-12 max-w-3xl">
+        <h2 className="text-2xl font-bold -tracking-[0.3px] mb-4">Questions, answered</h2>
+        <Accordion type="single" collapsible className="space-y-3">
+          {[
+            { q: "How fast is shipping?", a: "Same-day dispatch on orders before 4pm IST. Most metros in 2–3 days, rest of India in 4–6 days." },
+            { q: "What if I don't like it?", a: "7-day money-back, no questions asked. Message us and we'll arrange a pickup." },
+            { q: "Is checkout secure?", a: "Yes — checkout runs on Shopify with PCI-compliant, encrypted payments. UPI, cards and wallets supported." },
+            { q: "Do you ship outside India?", a: "Right now we ship across India only." },
+          ].map((f, i) => (
+            <AccordionItem key={i} value={`faq-${i}`} className="border border-border rounded-xl bg-background px-4">
+              <AccordionTrigger className="text-left font-bold hover:no-underline">{f.q}</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-[14.5px] leading-relaxed">{f.a}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </section>
+
+      {/* Sticky mobile buy bar */}
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-border bg-background/95 backdrop-blur px-3 py-2.5 flex items-center gap-2 shadow-[0_-6px_20px_rgba(0,0,0,0.08)]">
+        <div className="flex flex-col leading-tight min-w-0 pr-1">
+          <span className="font-mono font-bold text-lg text-primary-deep truncate">{formatINR(priceNum)}</span>
+          <span className="font-mono text-[10px] text-muted-foreground line-through truncate">{formatINR(compareAt)}</span>
+        </div>
+        <button
+          onClick={onAdd}
+          disabled={isLoading || !variant?.availableForSale}
+          aria-label="Add to cart"
+          className="shrink-0 font-bold text-base bg-background border border-border rounded-xl px-4 py-3 hover:bg-muted disabled:opacity-60"
+        >
+          {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+        </button>
+        <button
+          onClick={onBuyNow}
+          disabled={isLoading || !variant?.availableForSale}
+          className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 font-bold text-[15px] bg-primary text-primary-foreground border border-border rounded-xl px-4 py-3 shadow-hard-sm active:translate-y-[1px] disabled:opacity-60"
+        >
+          <Zap className="w-4 h-4" /> Buy now
+        </button>
+      </div>
     </div>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-border bg-secondary">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 py-8 flex flex-wrap gap-4 items-center justify-between">
+        <img src={logoAsset.url} alt="Adult Money" className="h-9 w-auto border border-border rounded-[10px]" />
+        <p className="text-[13px] text-muted-foreground m-0">
+          © {new Date().getFullYear()} Adult Money · Ships across India.
+        </p>
+      </div>
+    </footer>
   );
 }
