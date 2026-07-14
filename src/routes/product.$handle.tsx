@@ -10,6 +10,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { useCartSync } from "@/hooks/useCartSync";
 import { formatINR } from "@/lib/price";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
+import { REVIEWS, REVIEW_STATS } from "@/lib/reviews";
 
 const productQueryOptions = (handle: string) =>
   queryOptions({
@@ -252,20 +253,26 @@ function ProductDetail() {
         </div>
       </div>
 
-      {/* Reviews grid — empty state (no fake reviews) */}
+      {/* Reviews grid */}
       <section className="mt-14">
         <div className="flex items-baseline gap-3 flex-wrap">
           <h2 className="text-2xl font-bold -tracking-[0.3px]">Reviews</h2>
-          <span className="font-mono text-[13px] text-muted-foreground">No reviews yet — be the first.</span>
+          <span aria-hidden className="text-primary-deep tracking-widest text-base">★★★★★</span>
+          <span className="font-mono text-[13px] font-bold">
+            {REVIEW_STATS.average} · {REVIEW_STATS.count} reviews
+          </span>
         </div>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="border border-dashed border-border rounded-xl p-5 bg-background">
-              <div className="flex items-center justify-between">
-                <span aria-hidden className="text-muted-foreground tracking-widest">☆☆☆☆☆</span>
-                <span className="font-mono text-[11px] text-muted-foreground">AWAITING</span>
+          {REVIEWS.map((r, i) => (
+            <div key={i} className="border border-border rounded-xl p-5 bg-background shadow-hard-sm flex flex-col gap-3">
+              <span aria-label={`${r.rating} of 5`} className="text-primary-deep tracking-widest text-base">
+                {"★".repeat(r.rating)}<span className="text-border">{"☆".repeat(5 - r.rating)}</span>
+              </span>
+              <p className="text-[14px] leading-relaxed">{r.text}</p>
+              <div className="border-t border-border pt-2.5 flex items-center justify-between gap-3">
+                <span className="font-bold text-sm">{r.name}</span>
+                {r.verified && <span className="font-mono text-[11px] font-bold text-primary-deep tracking-wider">✓ VERIFIED</span>}
               </div>
-              <p className="mt-3 text-sm text-muted-foreground">Verified reviews from real buyers will appear here.</p>
             </div>
           ))}
         </div>

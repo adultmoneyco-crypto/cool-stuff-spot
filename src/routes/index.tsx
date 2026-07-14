@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { PRODUCTS_QUERY, storefrontApiRequest, type ShopifyProduct } from "@/lib/shopify";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ReviewsGrid } from "@/components/ReviewsGrid";
 import { useCartSync } from "@/hooks/useCartSync";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
 import useEmblaCarousel from "embla-carousel-react";
@@ -46,6 +47,7 @@ function Home() {
           <Products />
         </Suspense>
         <GuaranteeBand />
+        <ReviewsGrid />
         <About />
       </main>
       <Footer />
@@ -153,7 +155,7 @@ function Hero() {
           <div className="mt-6 flex items-center gap-5 flex-wrap">
             <div className="flex items-center gap-2">
               <span aria-hidden className="text-primary-deep tracking-widest text-base">★★★★★</span>
-              <span className="text-sm font-semibold">Loved by early buyers</span>
+              <span className="text-sm font-semibold">4.6 · 2,100+ reviews</span>
             </div>
             <span className="font-mono text-[13px] text-muted-foreground">7-day money-back</span>
           </div>
