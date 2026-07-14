@@ -5,8 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-pixel: "Press Start 2P", ui-monospace, monospace;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -41,37 +42,40 @@
 }
 
 :root {
-  --radius: 0.375rem;
-  /* Cream page, near-black ink, lime accent */
-  --background: oklch(0.975 0.025 95);
-  --foreground: oklch(0.18 0.02 145);
-  --card: oklch(0.99 0.015 95);
-  --card-foreground: oklch(0.18 0.02 145);
-  --popover: oklch(0.99 0.015 95);
-  --popover-foreground: oklch(0.18 0.02 145);
-  --primary: oklch(0.85 0.22 128);
-  --primary-foreground: oklch(0.18 0.02 145);
-  --secondary: oklch(0.93 0.05 120);
-  --secondary-foreground: oklch(0.18 0.02 145);
-  --muted: oklch(0.94 0.02 95);
-  --muted-foreground: oklch(0.42 0.02 145);
-  --accent: oklch(0.85 0.22 128);
-  --accent-foreground: oklch(0.18 0.02 145);
-  --destructive: oklch(0.6 0.22 27);
-  --destructive-foreground: oklch(0.98 0.005 0);
-  --border: oklch(0.18 0.02 145);
-  --input: oklch(0.85 0.02 95);
-  --ring: oklch(0.85 0.22 128);
-  --sidebar: oklch(0.975 0.025 95);
-  --sidebar-foreground: oklch(0.18 0.02 145);
-  --sidebar-primary: oklch(0.85 0.22 128);
-  --sidebar-primary-foreground: oklch(0.18 0.02 145);
-  --sidebar-accent: oklch(0.93 0.05 120);
-  --sidebar-accent-foreground: oklch(0.18 0.02 145);
-  --sidebar-border: oklch(0.18 0.02 145);
-  --sidebar-ring: oklch(0.85 0.22 128);
-  --tile: oklch(0.92 0.11 128);
+  --radius: 0.75rem;
+  /* Adult Money palette — cream / ink / lime / soft card */
+  --background: #F5F0E1;
+  --foreground: #16170F;
+  --card: #F5F0E1;
+  --card-foreground: #16170F;
+  --popover: #F5F0E1;
+  --popover-foreground: #16170F;
+  --primary: #86E23C;
+  --primary-foreground: #16170F;
+  --primary-deep: #6FC22E;
+  --secondary: #DEEFC2;
+  --secondary-foreground: #16170F;
+  --muted: #EEE7D2;
+  --muted-foreground: #71755C;
+  --accent: #86E23C;
+  --accent-foreground: #16170F;
+  --destructive: #C2452E;
+  --destructive-foreground: #F5F0E1;
+  --border: #16170F;
+  --input: #EEE7D2;
+  --ring: #86E23C;
+  --sidebar: #F5F0E1;
+  --sidebar-foreground: #16170F;
+  --sidebar-primary: #86E23C;
+  --sidebar-primary-foreground: #16170F;
+  --sidebar-accent: #DEEFC2;
+  --sidebar-accent-foreground: #16170F;
+  --sidebar-border: #16170F;
+  --sidebar-ring: #86E23C;
+  --tile: #DEEFC2;
   --shadow-hard: 4px 4px 0 0 var(--border);
+  --shadow-hard-sm: 3px 3px 0 0 var(--border);
+  --shadow-hard-lg: 6px 6px 0 0 var(--border);
 }
 
 @layer base {
@@ -88,9 +92,18 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, .font-pixel {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.05;
+  }
+  .font-pixel {
     font-family: var(--font-pixel);
     letter-spacing: 0.02em;
-    line-height: 1.15;
+    line-height: 1;
+  }
+  .font-mono {
+    font-family: var(--font-mono);
   }
 }
 
@@ -99,6 +112,15 @@
 }
 @utility shadow-hard {
   box-shadow: var(--shadow-hard);
+}
+@utility shadow-hard-sm {
+  box-shadow: var(--shadow-hard-sm);
+}
+@utility shadow-hard-lg {
+  box-shadow: var(--shadow-hard-lg);
+}
+@utility text-primary-deep {
+  color: var(--primary-deep);
 }
 
 @layer utilities {
