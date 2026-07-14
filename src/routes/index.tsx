@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { PRODUCTS_QUERY, storefrontApiRequest, type ShopifyProduct } from "@/lib/shopify";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useCartSync } from "@/hooks/useCartSync";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
 
 const productsQueryOptions = queryOptions({
   queryKey: ["products"],
@@ -36,7 +38,9 @@ function Home() {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <main className="flex-1">
-        <Hero />
+        <Suspense fallback={<HeroFallback />}>
+          <Hero />
+        </Suspense>
         <TrustStrip />
         <Suspense fallback={<ProductsLoading />}>
           <Products />
@@ -49,7 +53,81 @@ function Home() {
   );
 }
 
+function HeroFallback() {
+  return (
+    <section>
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 py-10 sm:py-14 grid md:grid-cols-[1.05fr_0.95fr] gap-10 md:gap-12 items-center">
+        <div />
+        <div className="aspect-square rounded-[18px] bg-secondary border border-border" />
+      </div>
+    </section>
+  );
+}
+
+function HeroCarousel({ products }: { products: ShopifyProduct[] }) {
+  const slides = products
+    .map((p) => p.node.images.edges[0]?.node)
+    .filter((i): i is { url: string; altText: string | null } => !!i)
+    .slice(0, 8);
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    { loop: true, align: "center" },
+    [Autoplay({ delay: 3200, stopOnInteraction: false, stopOnMouseEnter: true })],
+  );
+  const [selected, setSelected] = useState(0);
+  useEffect(() => {
+    if (!emblaApi) return;
+    const on = () => setSelected(emblaApi.selectedScrollSnap());
+    emblaApi.on("select", on);
+    on();
+    return () => { emblaApi.off("select", on); };
+  }, [emblaApi]);
+
+  if (slides.length === 0) {
+    return (
+      <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg overflow-hidden aspect-square flex items-center justify-center p-6">
+        <img src={logoAsset.url} alt="Adult Money" className="w-full h-full object-contain" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative">
+      <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg overflow-hidden aspect-square">
+        <div ref={emblaRef} className="h-full overflow-hidden">
+          <div className="flex h-full">
+            {slides.map((img, i) => (
+              <div key={i} className="min-w-0 flex-[0_0_100%] h-full">
+                <img
+                  src={img.url}
+                  alt={img.altText ?? "Product"}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  fetchPriority={i === 0 ? "high" : "auto"}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 bg-background/80 backdrop-blur border border-border rounded-full px-2 py-1.5">
+        {slides.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => emblaApi?.scrollTo(i)}
+            aria-label={`Slide ${i + 1}`}
+            className={`h-1.5 rounded-full transition-all ${selected === i ? "w-5 bg-primary-deep" : "w-1.5 bg-border"}`}
+          />
+        ))}
+      </div>
+      <span className="absolute -bottom-3.5 right-5 -rotate-3 font-mono text-[12px] font-bold bg-background border border-border rounded-lg px-3 py-1.5 shadow-hard-sm">
+        treat yourself ·
+      </span>
+    </div>
+  );
+}
+
 function Hero() {
+  const { data: products } = useSuspenseQuery(productsQueryOptions);
   return (
     <section>
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-10 sm:py-14 grid md:grid-cols-[1.05fr_0.95fr] gap-10 md:gap-12 items-center">
@@ -62,7 +140,7 @@ function Hero() {
             <span className="text-primary-deep">adult money</span> on.
           </h1>
           <p className="mt-5 max-w-[460px] text-[17px] leading-relaxed text-muted-foreground">
-            Curated gadgets, weird gear, and pocket-sized treats — sourced, tested, and shipped fast worldwide. Free shipping over $50.
+            Curated gadgets, weird gear, and pocket-sized treats — sourced, tested, and shipped fast across India. Free shipping over ₹999.
           </p>
           <div className="mt-7 flex flex-wrap gap-3.5">
             <a
@@ -75,23 +153,12 @@ function Hero() {
           <div className="mt-6 flex items-center gap-5 flex-wrap">
             <div className="flex items-center gap-2">
               <span aria-hidden className="text-primary-deep tracking-widest text-base">★★★★★</span>
-              <span className="text-sm font-semibold">2,100+ reviews</span>
+              <span className="text-sm font-semibold">Loved by early buyers</span>
             </div>
             <span className="font-mono text-[13px] text-muted-foreground">7-day money-back</span>
           </div>
         </div>
-        <div className="relative">
-          <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg overflow-hidden aspect-square flex items-center justify-center p-6">
-            <img
-              src={logoAsset.url}
-              alt="Adult Money"
-              className="w-full h-full object-contain"
-            />
-          </div>
-          <span className="absolute -bottom-3.5 right-5 -rotate-3 font-mono text-[12px] font-bold bg-background border border-border rounded-lg px-3 py-1.5 shadow-hard-sm">
-            treat yourself ·
-          </span>
-        </div>
+        <HeroCarousel products={products} />
       </div>
     </section>
   );
@@ -103,7 +170,7 @@ function TrustStrip() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-3.5 flex flex-wrap justify-center gap-x-10 gap-y-2 font-mono text-[13px] font-bold tracking-[0.5px]">
         <span>✓ 7-DAY MONEY-BACK</span>
         <span>✓ SHIPS FAST</span>
-        <span>✓ FREE OVER $50</span>
+        <span>✓ FREE OVER ₹999</span>
         <span>✓ SECURE CHECKOUT</span>
       </div>
     </section>
@@ -130,7 +197,7 @@ function Products() {
       <section id="shop" className="mx-auto max-w-6xl px-5 sm:px-6 pt-11 pb-2">
         <h2 className="text-[30px] font-bold -tracking-[0.5px]">Shop everything</h2>
         <p className="text-[15px] text-muted-foreground mt-2">
-          Hand-picked, tested, and ready to ship worldwide.
+          Hand-picked, tested, and ready to ship across India.
         </p>
       </section>
       <section className="mx-auto max-w-6xl px-5 sm:px-6 pt-6 pb-2">

@@ -4,6 +4,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { createShopifyCart } from "@/lib/shopify";
 import type { ShopifyProduct } from "@/lib/shopify";
 import { categoryFor } from "@/lib/productEmoji";
+import { formatINR } from "@/lib/price";
 
 export function ProductCard({ product }: { product: ShopifyProduct }) {
   const addItem = useCartStore((s) => s.addItem);
@@ -75,8 +76,7 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
             {n.title}
           </Link>
           <div className="font-mono font-bold text-[15px] whitespace-nowrap">
-            {price.currencyCode === "USD" ? "$" : ""}
-            {parseFloat(price.amount).toFixed(0)}
+            {formatINR(price.amount)}
           </div>
         </div>
         {n.description && (
