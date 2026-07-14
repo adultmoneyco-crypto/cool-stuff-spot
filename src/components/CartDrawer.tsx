@@ -20,10 +20,14 @@ export function CartDrawer() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="pixel" className="font-pixel text-[10px] px-3 h-9 gap-2" aria-label="Open cart">
-          <ShoppingCart className="h-4 w-4" />
-          <span>CART · {totalItems}</span>
-        </Button>
+        <button
+          type="button"
+          aria-label="Open cart"
+          className="font-mono text-[13px] font-bold border border-border rounded-lg px-3 py-[7px] bg-background hover:bg-muted transition-colors whitespace-nowrap inline-flex items-center gap-2"
+        >
+          <ShoppingCart className="h-3.5 w-3.5" />
+          Cart · {totalItems}
+        </button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-lg flex flex-col h-full">
         <SheetHeader className="flex-shrink-0">
