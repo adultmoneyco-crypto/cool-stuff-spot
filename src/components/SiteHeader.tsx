@@ -1,25 +1,26 @@
 import { Link } from "@tanstack/react-router";
 import { CartDrawer } from "./CartDrawer";
+import logoAsset from "@/assets/logo-mark.png.asset.json";
 
 const NAV = [
   { href: "#shop", label: "Shop" },
-  { href: "#drops", label: "Drops" },
   { href: "#about", label: "About" },
 ];
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 w-full border-b-2 border-border bg-background/90 backdrop-blur-sm">
-      <div className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2 group">
-          <span className="inline-flex items-center justify-center h-9 w-9 rounded-md bg-primary border-2 border-border shadow-hard font-pixel text-[11px] text-primary-foreground">
-            A$
-          </span>
-          <span className="font-pixel text-foreground text-xs sm:text-sm">ADULT MONEY</span>
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur-sm">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+        <Link to="/" className="flex items-center shrink-0">
+          <img
+            src={logoAsset.url}
+            alt="Adult Money"
+            className="h-10 sm:h-11 w-auto block border border-border rounded-[10px]"
+          />
         </Link>
-        <nav className="hidden sm:flex items-center gap-6 text-sm font-medium">
+        <nav className="hidden sm:flex items-center gap-8 text-[15px] font-semibold">
           {NAV.map((n) => (
-            <a key={n.href} href={n.href} className="hover:text-primary transition-colors">
+            <a key={n.href} href={n.href} className="hover:text-primary-deep transition-colors">
               {n.label}
             </a>
           ))}

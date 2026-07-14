@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense } from "react";
 import { PRODUCTS_QUERY, storefrontApiRequest, type ShopifyProduct } from "@/lib/shopify";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useCartSync } from "@/hooks/useCartSync";
-import { Button } from "@/components/ui/button";
-import { categoryFor } from "@/lib/productEmoji";
+import logoAsset from "@/assets/logo-mark.png.asset.json";
 
 const productsQueryOptions = queryOptions({
   queryKey: ["products"],
@@ -38,10 +37,11 @@ function Home() {
       <SiteHeader />
       <main className="flex-1">
         <Hero />
+        <TrustStrip />
         <Suspense fallback={<ProductsLoading />}>
           <Products />
         </Suspense>
-        <Drops />
+        <GuaranteeBand />
         <About />
       </main>
       <Footer />
@@ -51,44 +51,60 @@ function Home() {
 
 function Hero() {
   return (
-    <section className="border-b-2 border-border">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:py-20 grid md:grid-cols-2 gap-10 items-center">
+    <section>
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 py-10 sm:py-14 grid md:grid-cols-[1.05fr_0.95fr] gap-10 md:gap-12 items-center">
         <div>
-          <span className="inline-block font-pixel text-[10px] bg-primary text-primary-foreground border-2 border-border px-3 py-1.5 rounded shadow-hard">
-            NEW DROP · WEEKLY
+          <span className="inline-flex items-center gap-2 font-mono text-[12px] font-bold tracking-[1.5px] bg-primary text-primary-foreground border border-border rounded-full px-3.5 py-1.5">
+            CURATED · SHIPS FAST
           </span>
-          <h1 className="mt-6 font-pixel text-3xl sm:text-5xl leading-tight">
-            Fun stuff<br />to spend<br />
-            <span className="text-primary">adult money</span><br />on.
+          <h1 className="mt-5 text-[clamp(40px,6vw,68px)] font-bold leading-[1.02] -tracking-[1.5px]">
+            Fun stuff to spend<br />
+            <span className="text-primary-deep">adult money</span> on.
           </h1>
-          <p className="mt-6 max-w-md text-muted-foreground text-sm sm:text-base leading-relaxed">
-            Curated gadgets, weird gear, and pocket-sized treats for young adults with a paycheck and no impulse control. Free shipping over $50.
+          <p className="mt-5 max-w-[460px] text-[17px] leading-relaxed text-muted-foreground">
+            Curated gadgets, weird gear, and pocket-sized treats — sourced, tested, and shipped fast worldwide. Free shipping over $50.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild variant="coin" size="lg" className="font-pixel text-[11px]">
-              <a href="#shop">Shop the drop</a>
-            </Button>
-            <Button asChild variant="pixel" size="lg" className="font-pixel text-[11px]">
-              <a href="#about">How it works</a>
-            </Button>
+          <div className="mt-7 flex flex-wrap gap-3.5">
+            <a
+              href="#shop"
+              className="cursor-pointer font-bold text-base bg-primary text-primary-foreground border border-border rounded-xl px-7 py-[15px] shadow-hard-sm hover:brightness-95 active:translate-x-[1px] active:translate-y-[1px] transition"
+            >
+              Shop now
+            </a>
           </div>
-          <div className="mt-6 flex items-center gap-4 text-xs text-muted-foreground">
-            <span aria-hidden className="text-primary tracking-widest">★★★★★</span>
-            <span>2,100+ reviews</span>
-            <span className="hidden sm:inline">·</span>
-            <span className="hidden sm:inline">Ships worldwide</span>
-          </div>
-        </div>
-        <div className="relative flex justify-center md:justify-end">
-          <div className="relative w-64 sm:w-80 aspect-square bg-tile border-2 border-border rounded-lg shadow-hard flex items-center justify-center">
-            <div className="font-pixel text-primary text-3xl sm:text-5xl leading-none text-center">
-              ADULT<br />MONEY
+          <div className="mt-6 flex items-center gap-5 flex-wrap">
+            <div className="flex items-center gap-2">
+              <span aria-hidden className="text-primary-deep tracking-widest text-base">★★★★★</span>
+              <span className="text-sm font-semibold">2,100+ reviews</span>
             </div>
-            <span className="absolute -bottom-4 -right-3 rotate-6 font-pixel text-[10px] bg-background border-2 border-border px-3 py-1.5 rounded shadow-hard">
-              treat yourself ✦
-            </span>
+            <span className="font-mono text-[13px] text-muted-foreground">7-day money-back</span>
           </div>
         </div>
+        <div className="relative">
+          <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg overflow-hidden aspect-square flex items-center justify-center p-6">
+            <img
+              src={logoAsset.url}
+              alt="Adult Money"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <span className="absolute -bottom-3.5 right-5 -rotate-3 font-mono text-[12px] font-bold bg-background border border-border rounded-lg px-3 py-1.5 shadow-hard-sm">
+            treat yourself ·
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TrustStrip() {
+  return (
+    <section className="border-y border-border bg-secondary">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 py-3.5 flex flex-wrap justify-center gap-x-10 gap-y-2 font-mono text-[13px] font-bold tracking-[0.5px]">
+        <span>✓ 7-DAY MONEY-BACK</span>
+        <span>✓ SHIPS FAST</span>
+        <span>✓ FREE OVER $50</span>
+        <span>✓ SECURE CHECKOUT</span>
       </div>
     </section>
   );
@@ -96,56 +112,35 @@ function Hero() {
 
 function ProductsLoading() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div className="mx-auto max-w-6xl px-5 sm:px-6 py-12">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="aspect-[3/4] rounded-lg bg-card border-2 border-border animate-pulse" />
+          <div key={i} className="aspect-[3/4] rounded-2xl bg-secondary border border-border animate-pulse" />
         ))}
       </div>
     </div>
   );
 }
 
-const CATEGORIES = ["All", "Desk", "Toys", "Kitchen", "Bar", "Sound", "Snacks", "Fun"];
-
 function Products() {
   const { data: products } = useSuspenseQuery(productsQueryOptions);
-  const [active, setActive] = useState("All");
-
-  const filtered = useMemo(() => {
-    if (active === "All") return products;
-    return products.filter((p) => categoryFor(p.node.title, undefined, undefined) === active);
-  }, [products, active]);
 
   return (
     <>
-      <div id="shop" className="border-y-2 border-border bg-primary/25">
-        <div className="mx-auto max-w-6xl px-4 py-3 flex gap-2 overflow-x-auto no-scrollbar">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c}
-              onClick={() => setActive(c)}
-              className={`font-pixel text-[10px] px-3 py-1.5 border-2 border-border rounded shrink-0 transition-colors ${
-                active === c ? "bg-background shadow-hard" : "bg-transparent hover:bg-background/60"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:py-16">
-        <div className="flex items-end justify-between mb-6">
-          <h2 className="font-pixel text-lg sm:text-2xl">Things worth existing.</h2>
-          <span className="text-xs text-muted-foreground">{filtered.length} item{filtered.length !== 1 ? "s" : ""}</span>
-        </div>
-        {filtered.length === 0 ? (
-          <div className="border-2 border-dashed border-border rounded-lg p-10 text-center text-muted-foreground">
-            Nothing here yet. Try another category.
+      <section id="shop" className="mx-auto max-w-6xl px-5 sm:px-6 pt-11 pb-2">
+        <h2 className="text-[30px] font-bold -tracking-[0.5px]">Shop everything</h2>
+        <p className="text-[15px] text-muted-foreground mt-2">
+          Hand-picked, tested, and ready to ship worldwide.
+        </p>
+      </section>
+      <section className="mx-auto max-w-6xl px-5 sm:px-6 pt-6 pb-2">
+        {products.length === 0 ? (
+          <div className="border border-dashed border-border rounded-2xl p-10 text-center text-muted-foreground">
+            No products found. Add your first product in Shopify.
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-            {filtered.map((p) => (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {products.map((p) => (
               <ProductCard key={p.node.id} product={p} />
             ))}
           </div>
@@ -155,21 +150,20 @@ function Products() {
   );
 }
 
-function Drops() {
+function GuaranteeBand() {
+  const items = [
+    { icon: "↩️", title: "7-day money-back", copy: "Don't love it? Send it back. No questions, full refund." },
+    { icon: "🚚", title: "Ships fast", copy: "Dispatched same-day. Delivered quick, worldwide." },
+    { icon: "🔒", title: "Secure checkout", copy: "Cards, wallets & Shop Pay. Encrypted, PCI-compliant." },
+  ];
   return (
-    <section id="drops" className="border-t-2 border-border bg-primary/15">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16 grid sm:grid-cols-3 gap-6">
-        {[
-          { tag: "This week", title: "Desk toys", copy: "Fidgets, clackers, and things to spin during meetings." },
-          { tag: "Next drop", title: "Kitchen weirdness", copy: "Gadgets you didn't know you needed. Now you do." },
-          { tag: "Coming soon", title: "Mystery boxes", copy: "We pick, you pay, everyone smiles." },
-        ].map((d) => (
-          <div key={d.title} className="bg-background border-2 border-border rounded-lg p-5 shadow-hard">
-            <span className="font-pixel text-[9px] bg-primary text-primary-foreground border-2 border-border px-2 py-1 rounded">
-              {d.tag}
-            </span>
-            <h3 className="mt-4 font-pixel text-sm">{d.title}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{d.copy}</p>
+    <section className="mx-auto max-w-6xl px-5 sm:px-6 mt-14">
+      <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg p-8 sm:p-9 grid sm:grid-cols-3 gap-7 text-center">
+        {items.map((it) => (
+          <div key={it.title}>
+            <div className="text-3xl">{it.icon}</div>
+            <h4 className="mt-2.5 mb-1.5 text-[17px] font-bold">{it.title}</h4>
+            <p className="text-[13.5px] leading-snug text-muted-foreground">{it.copy}</p>
           </div>
         ))}
       </div>
@@ -179,12 +173,12 @@ function Drops() {
 
 function About() {
   return (
-    <section id="about" className="border-t-2 border-border">
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:py-20 text-center">
-        <h2 className="font-pixel text-xl sm:text-3xl">How it works</h2>
-        <p className="mt-4 text-muted-foreground leading-relaxed">
+    <section id="about">
+      <div className="mx-auto max-w-3xl px-5 sm:px-6 py-14 sm:py-20 text-center">
+        <h2 className="text-[28px] sm:text-[36px] font-bold -tracking-[0.5px]">How it works</h2>
+        <p className="mt-4 text-muted-foreground leading-relaxed text-[15px]">
           We hunt weird, delightful things. You spend your first grown-up paycheck on them.
-          New drops every week, real Shopify checkout, ships worldwide.
+          Real Shopify checkout, secure payments, ships worldwide.
         </p>
       </div>
     </section>
@@ -193,10 +187,12 @@ function About() {
 
 function Footer() {
   return (
-    <footer className="border-t-2 border-border mt-auto">
-      <div className="mx-auto max-w-6xl px-4 py-8 flex flex-col sm:flex-row gap-3 items-center justify-between text-xs text-muted-foreground">
-        <span className="font-pixel text-foreground text-xs">ADULT MONEY</span>
-        <span>© {new Date().getFullYear()} Adult Money. Spend responsibly.</span>
+    <footer className="border-t border-border bg-secondary mt-16">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 py-9 flex flex-wrap gap-4 items-center justify-between">
+        <img src={logoAsset.url} alt="Adult Money" className="h-9 w-auto border border-border rounded-[10px]" />
+        <p className="text-[13px] text-muted-foreground m-0">
+          © {new Date().getFullYear()} Adult Money · Made for people with their own money.
+        </p>
       </div>
     </footer>
   );
