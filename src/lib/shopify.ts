@@ -148,6 +148,7 @@ const CART_LINES_REMOVE_MUTATION = `
 function formatCheckoutUrl(checkoutUrl: string): string {
   try {
     const url = new URL(checkoutUrl);
+    url.hostname = "checkout.adultmoney.co";
     url.searchParams.set("channel", "online_store");
     return url.toString();
   } catch {
