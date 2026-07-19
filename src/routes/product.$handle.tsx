@@ -301,7 +301,7 @@ function ProductDetail() {
         <Accordion type="single" collapsible className="space-y-3">
           {[
             { q: "How fast is shipping?", a: "Same-day dispatch on orders before 4pm IST. Most metros in 2–3 days, rest of India in 4–6 days." },
-            { q: "What if I don't like it?", a: "7-day money-back, no questions asked. Message us and we'll arrange a pickup." },
+            { q: "Have a question or issue?", a: "Message us any time — we're a real, responsive team and we'll sort it out fast." },
             { q: "Is checkout secure?", a: "Yes — checkout runs on Shopify with PCI-compliant, encrypted payments. UPI, cards and wallets supported." },
             { q: "Do you ship outside India?", a: "Right now we ship across India only." },
           ].map((f, i) => (
