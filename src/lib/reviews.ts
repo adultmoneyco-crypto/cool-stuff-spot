@@ -16,4 +16,4 @@ export const REVIEWS: Review[] = [
   { rating: 5, text: "Was skeptical ordering online but it looks exactly like the photos.", name: "Vikram Chauhan", verified: true },
 ];
 
-export const REVIEW_STATS = { average: 4.6, count: "2,100+" };
+export const REVIEW_STATS = { average: 4.6, count: "100+" };
