@@ -240,7 +240,7 @@ function ProductDetail() {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[12px] font-bold tracking-[0.5px]">
-            <span>✓ 7-DAY MONEY-BACK</span>
+            <span>✓ TRUSTED SELLER</span>
             <span>✓ SHIPS IN 24H</span>
             <span>✓ SECURE CHECKOUT</span>
           </div>
@@ -282,7 +282,7 @@ function ProductDetail() {
       <section className="mt-12">
         <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg p-6 sm:p-8 grid sm:grid-cols-3 gap-6 text-center">
           {[
-            { icon: "↩️", title: "7-day money-back", copy: "Don't love it? Send it back. No questions." },
+            { icon: "🤝", title: "Trusted & reliable", copy: "Real people, real support. We stand by every order." },
             { icon: "🚚", title: "Ships in 24h", copy: "Dispatched same-day. Delivered fast across India." },
             { icon: "🔒", title: "Secure checkout", copy: "UPI, cards, wallets. Encrypted and PCI-compliant." },
           ].map((it) => (
