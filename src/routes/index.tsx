@@ -142,7 +142,7 @@ function Hero() {
             <span className="text-primary-deep">adult money</span> on.
           </h1>
           <p className="mt-5 max-w-[460px] text-[17px] leading-relaxed text-muted-foreground">
-            Curated gadgets, weird gear, and pocket-sized treats — sourced, tested, and shipped fast across India. Free shipping over ₹999.
+            Curated gadgets, weird gear, and pocket-sized treats — sourced, tested, and shipped fast across India by a team you can trust.
           </p>
           <div className="mt-7 flex flex-wrap gap-3.5">
             <a
@@ -155,9 +155,9 @@ function Hero() {
           <div className="mt-6 flex items-center gap-5 flex-wrap">
             <div className="flex items-center gap-2">
               <span aria-hidden className="text-primary-deep tracking-widest text-base">★★★★★</span>
-              <span className="text-sm font-semibold">4.6 · 2,100+ reviews</span>
+              <span className="text-sm font-semibold">4.6 · 100+ reviews</span>
             </div>
-            <span className="font-mono text-[13px] text-muted-foreground">7-day money-back</span>
+            <span className="font-mono text-[13px] text-muted-foreground">Trusted & reliable</span>
           </div>
         </div>
         <HeroCarousel products={products} />
@@ -170,9 +170,9 @@ function TrustStrip() {
   return (
     <section className="border-y border-border bg-secondary">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-3.5 flex flex-wrap justify-center gap-x-10 gap-y-2 font-mono text-[13px] font-bold tracking-[0.5px]">
-        <span>✓ 7-DAY MONEY-BACK</span>
+        <span>✓ TRUSTED SELLER</span>
         <span>✓ SHIPS FAST</span>
-        <span>✓ FREE OVER ₹999</span>
+        <span>✓ QUALITY CHECKED</span>
         <span>✓ SECURE CHECKOUT</span>
       </div>
     </section>
@@ -221,9 +221,9 @@ function Products() {
 
 function GuaranteeBand() {
   const items = [
-    { icon: "↩️", title: "7-day money-back", copy: "Don't love it? Send it back. No questions, full refund." },
-    { icon: "🚚", title: "Ships fast", copy: "Dispatched same-day. Delivered quick, worldwide." },
-    { icon: "🔒", title: "Secure checkout", copy: "Cards, wallets & Shop Pay. Encrypted, PCI-compliant." },
+    { icon: "🤝", title: "Trusted & reliable", copy: "Real people, real support. We answer fast and stand by every order." },
+    { icon: "🚚", title: "Ships fast", copy: "Dispatched same-day. Delivered quick across India." },
+    { icon: "🔒", title: "Secure checkout", copy: "UPI, cards, wallets & Shop Pay. Encrypted, PCI-compliant." },
   ];
   return (
     <section className="mx-auto max-w-6xl px-5 sm:px-6 mt-14">
