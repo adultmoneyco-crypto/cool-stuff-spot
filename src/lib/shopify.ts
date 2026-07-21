@@ -182,6 +182,18 @@ function isCartNotFoundError(userErrors: Array<{ message: string }>): boolean {
   );
 }
 
+export function goToCheckout(url: string) {
+  try {
+    if (window.top && window.top !== window.self) {
+      window.top.location.href = url;
+      return;
+    }
+  } catch {
+    // cross-origin top access blocked — fall through
+  }
+  window.location.assign(url);
+}
+
 export interface CartLineInput {
   variantId: string;
   quantity: number;
