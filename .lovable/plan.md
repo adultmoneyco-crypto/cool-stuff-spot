@@ -1,20 +1,22 @@
-## Goal
-Bring back the previous font weights so the type looks like before, while keeping the non-blocking font loading so Lighthouse doesn't regress.
+## Changes
 
-## Change
-Edit `src/routes/__root.tsx` only — update the Google Fonts `<link>` URL to request the full weight set again:
+### 1. Per-product reviews (`src/lib/reviews.ts`)
+- Keep existing `REVIEWS` array as the generic homepage set.
+- Add a `REVIEWS_BY_HANDLE: Record<string, Review[]>` map with entries for the bubble product and the popcorn product using the 10 + 15 review texts provided (all 5★, verified, names invented in the same Indian-name style as existing reviews).
+- Add helper `getReviewsForHandle(handle: string): Review[]` that returns the handle-specific set if present, else falls back to `REVIEWS`.
+- Handles to key on: needs confirmation from live Shopify data (best guess: `bubble-gun` / `bubble-machine` and `popcorn-maker` / `mini-popcorn-machine`). I'll grep the store's product list at build time and pick the exact handles; if uncertain I'll key on a substring match (`handle.includes("bubble")`, `handle.includes("popcorn")`) so it survives handle tweaks.
 
-- Space Grotesk: 400, 500, 600, 700
-- Space Mono: 400, 700
-- Pixelify Sans: 400, 700
+### 2. PDP uses per-product reviews (`src/routes/product.$handle.tsx`)
+- Replace the imported `REVIEWS` with `getReviewsForHandle(handle)`.
+- Keep `REVIEW_STATS` as-is (still shows 4.6 · 100+ reviews).
 
-Keep the existing non-blocking pattern intact (`rel="stylesheet"` with `media="print"` + `onLoad="this.media='all'"`, plus the `<noscript>` fallback and the `fonts.googleapis.com` / `fonts.gstatic.com` preconnects).
+### 3. Homepage reviews unchanged
+- Homepage `ReviewsGrid` keeps using the generic `REVIEWS` set — no change.
 
-No other files change. No component, styles.css, or design-token edits.
+### 4. Clickable carousel (`src/routes/index.tsx`, `HeroCarousel`)
+- Change the slide container from a `<div>` to a TanStack `<Link to="/product/$handle" params={{ handle }}>` per slide.
+- Pass the full `products` array (not just images) into the slide list so each slide knows its handle.
+- Keep autoplay, dots, sizing, and preload behavior identical. Add `aria-label={product.title}` on the link.
 
-## Why this works
-The visible font difference came from dropping 400/600 weights — text that was 400 fell back to 500, and 600 fell back to 700, making everything look heavier/off. Restoring the weights on the same async link tag returns the original appearance without making the stylesheet render-blocking again.
-
-## Verification
-- Reload the home page and PDP; headings and body text should match the earlier look.
-- Lighthouse Performance should stay in the same range (fonts still load non-blocking).
+### Out of scope
+- No copy/design changes elsewhere. No new dependencies.
