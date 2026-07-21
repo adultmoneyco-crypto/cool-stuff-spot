@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ShoppingCart, Minus, Plus, Trash2, ExternalLink, Loader2 } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
-import { goToCheckout } from "@/lib/checkout";
 
 export function CartDrawer() {
   const [open, setOpen] = useState(false);
@@ -15,7 +14,7 @@ export function CartDrawer() {
 
   const handleCheckout = () => {
     const url = getCheckoutUrl();
-    if (url) { setOpen(false); goToCheckout(url); }
+    if (url) { window.open(url, "_blank"); setOpen(false); }
   };
 
   return (

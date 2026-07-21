@@ -3,7 +3,6 @@ import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Loader2, Plus, Zap } from "lucide-react";
 import { PRODUCT_BY_HANDLE_QUERY, createShopifyCart, storefrontApiRequest, shopifyImg, shopifySrcSet } from "@/lib/shopify";
-import { goToCheckout } from "@/lib/checkout";
 import { stockLeft, discountPct } from "@/lib/urgency";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
@@ -12,8 +11,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { useCartSync } from "@/hooks/useCartSync";
 import { formatINR } from "@/lib/price";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
-import { REVIEW_STATS, reviewsForProduct } from "@/lib/reviews";
-import { ProductDescription } from "@/components/ProductDescription";
+import { REVIEWS, REVIEW_STATS } from "@/lib/reviews";
 
 const productQueryOptions = (handle: string) =>
   queryOptions({
@@ -143,7 +141,7 @@ function ProductDetail() {
   const onBuyNow = async () => {
     if (!variant) return;
     const res = await createShopifyCart({ variantId: variant.id, quantity: 1 });
-    if (res?.checkoutUrl) goToCheckout(res.checkoutUrl);
+    if (res?.checkoutUrl) window.open(res.checkoutUrl, "_blank");
   };
 
   const hero = images[activeImg]?.node ?? images[0]?.node;
@@ -261,12 +259,13 @@ function ProductDetail() {
             <span>✓ SECURE CHECKOUT</span>
           </div>
 
+          {product.description && (
+            <div className="mt-7 text-[15px] text-muted-foreground whitespace-pre-line leading-relaxed">
+              {product.description}
+            </div>
+          )}
         </div>
       </div>
-
-      {product.description && (
-        <ProductDescription description={product.description} />
-      )}
 
       {/* Reviews grid */}
       <section className="mt-14">
@@ -278,7 +277,7 @@ function ProductDetail() {
           </span>
         </div>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {reviewsForProduct(product.id, product.title, 6, product.handle).map((r, i) => (
+          {REVIEWS.map((r, i) => (
             <div key={i} className="border border-border rounded-xl p-5 bg-background shadow-hard-sm flex flex-col gap-3">
               <span aria-label={`${r.rating} of 5`} className="text-primary-deep tracking-widest text-base">
                 {"★".repeat(r.rating)}<span className="text-border">{"☆".repeat(5 - r.rating)}</span>
