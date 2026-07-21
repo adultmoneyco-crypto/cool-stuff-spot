@@ -39,7 +39,7 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
     e.stopPropagation();
     if (!variant) return;
     const res = await createShopifyCart({ variantId: variant.id, quantity: 1 });
-    if (res?.checkoutUrl) window.open(res.checkoutUrl, "_blank");
+    if (res?.checkoutUrl) window.location.href = res.checkoutUrl;
   };
 
   return (
