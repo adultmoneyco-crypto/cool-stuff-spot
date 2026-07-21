@@ -103,12 +103,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      // Non-blocking web font load: swap media from print to all once loaded.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ({
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@700&family=Pixelify+Sans:wght@700&display=swap",
         media: "print",
         onLoad: "this.media='all'",
-      } as unknown as React.DetailedHTMLProps<React.LinkHTMLAttributes<HTMLLinkElement>, HTMLLinkElement>),
+      } as any),
       { rel: "preconnect", href: "https://cdn.shopify.com", crossOrigin: "anonymous" },
     ],
   }),
