@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ({
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@700&family=Pixelify+Sans:wght@700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Pixelify+Sans:wght@400;700&display=swap",
         media: "print",
         onLoad: "this.media='all'",
       } as any),
