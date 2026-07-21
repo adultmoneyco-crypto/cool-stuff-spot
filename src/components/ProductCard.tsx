@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
 import { createShopifyCart } from "@/lib/shopify";
 import type { ShopifyProduct } from "@/lib/shopify";
+import { shopifyImg, shopifySrcSet } from "@/lib/shopify";
 import { categoryFor } from "@/lib/productEmoji";
 import { formatINR } from "@/lib/price";
 
@@ -55,9 +56,12 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
         )}
         {image ? (
           <img
-            src={image.url}
+            src={shopifyImg(image.url, { width: 600 })}
+            srcSet={shopifySrcSet(image.url, [300, 450, 600, 900])}
+            sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw"
             alt={image.altText ?? n.title}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
           />
         ) : (

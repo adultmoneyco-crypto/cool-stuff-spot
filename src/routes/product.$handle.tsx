@@ -2,7 +2,8 @@ import { createFileRoute, Link, useRouter, notFound } from "@tanstack/react-rout
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Loader2, Plus, Zap } from "lucide-react";
-import { PRODUCT_BY_HANDLE_QUERY, createShopifyCart, storefrontApiRequest } from "@/lib/shopify";
+import { PRODUCT_BY_HANDLE_QUERY, createShopifyCart, storefrontApiRequest, shopifyImg, shopifySrcSet } from "@/lib/shopify";
+import { stockLeft, discountPct } from "@/lib/urgency";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -38,7 +39,13 @@ export const Route = createFileRoute("/product/$handle")({
         ? [{ property: "og:image", content: loaderData.images.edges[0].node.url }]
         : []),
     ],
-    links: [{ rel: "canonical", href: `/product/${params.handle}` }],
+    links: [
+      { rel: "canonical", href: `/product/${params.handle}` },
+      ...(loaderData?.images?.edges?.[0]?.node?.url
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ? [({ rel: "preload", as: "image", href: shopifyImg(loaderData.images.edges[0].node.url, { width: 1200 }), fetchpriority: "high" } as any)]
+        : []),
+    ],
   }),
   component: ProductPage,
   notFoundComponent: () => (
@@ -108,8 +115,12 @@ function ProductDetail() {
   const [activeImg, setActiveImg] = useState(0);
   const variant = variants[variantIndex]?.node;
   const priceNum = parseFloat(variant?.price.amount ?? product.priceRange.minVariantPrice.amount);
-  const compareAt = useMemo(() => Math.round((priceNum / 0.59) / 10) * 10, [priceNum]); // ~41% off
-  const savePct = Math.max(0, Math.round(((compareAt - priceNum) / compareAt) * 100));
+  const savePct = useMemo(() => discountPct(product.id), [product.id]);
+  const compareAt = useMemo(
+    () => Math.round(priceNum / (1 - savePct / 100) / 10) * 10,
+    [priceNum, savePct],
+  );
+  const stock = useMemo(() => stockLeft(product.id), [product.id]);
   const { label: countdown, pct } = useCountdown(8);
 
   const addItem = useCartStore((s) => s.addItem);
@@ -146,10 +157,13 @@ function ProductDetail() {
           <div className="aspect-square rounded-2xl border border-border bg-secondary shadow-hard-lg overflow-hidden">
             {hero ? (
               <img
-                src={hero.url}
+                src={shopifyImg(hero.url, { width: 1200 })}
+                srcSet={shopifySrcSet(hero.url, [600, 900, 1200, 1600])}
+                sizes="(min-width: 768px) 560px, 100vw"
                 alt={hero.altText ?? product.title}
                 loading="eager"
                 fetchPriority="high"
+                decoding="sync"
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -167,7 +181,7 @@ function ProductDetail() {
                   className={`aspect-square rounded-lg overflow-hidden border ${i === activeImg ? "border-primary-deep ring-2 ring-primary-deep/40" : "border-border"}`}
                   aria-label={`View image ${i + 1}`}
                 >
-                  <img src={img.node.url} alt="" loading="lazy" className="w-full h-full object-cover" />
+                  <img src={shopifyImg(img.node.url, { width: 160 })} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
@@ -195,7 +209,7 @@ function ProductDetail() {
           <div className="mt-5 border border-border rounded-xl p-3.5 bg-background">
             <div className="flex items-center justify-between gap-3 text-[13px] font-mono">
               <span className="font-bold">⏳ Deal ends in {countdown}</span>
-              <span className="text-destructive font-bold">Only 12 left in stock</span>
+              <span className="text-destructive font-bold">Only {stock} left in stock</span>
             </div>
             <div className="mt-2 h-1.5 bg-secondary rounded-full overflow-hidden">
               <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />

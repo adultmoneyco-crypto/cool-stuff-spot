@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Suspense, useEffect, useState } from "react";
-import { PRODUCTS_QUERY, storefrontApiRequest, type ShopifyProduct } from "@/lib/shopify";
+import { PRODUCTS_QUERY, storefrontApiRequest, shopifyImg, shopifySrcSet, type ShopifyProduct } from "@/lib/shopify";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ReviewsGrid } from "@/components/ReviewsGrid";
@@ -21,15 +21,25 @@ const productsQueryOptions = queryOptions({
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
-  head: () => ({
+  head: ({ loaderData }) => {
+    const firstImg = loaderData?.[0]?.node?.images?.edges?.[0]?.node?.url;
+    const preloadUrl = shopifyImg(firstImg, { width: 900 });
+    return {
     meta: [
       { title: "Adult Money — Fun gadgets & random loot for grown-ups" },
       { property: "og:title", content: "Adult Money — Fun gadgets & random loot for grown-ups" },
       { property: "og:description", content: "Adult Money is a curated drop of fun gadgets, gizmos and random stuff for young adults with disposable income. New finds, weekly." },
       { property: "og:url", content: "/" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
-  }),
+    links: [
+      { rel: "canonical", href: "/" },
+      ...(preloadUrl
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ? [({ rel: "preload", as: "image", href: preloadUrl, fetchpriority: "high" } as any)]
+        : []),
+    ],
+    };
+  },
   component: Home,
 });
 
@@ -100,10 +110,13 @@ function HeroCarousel({ products }: { products: ShopifyProduct[] }) {
             {slides.map((img, i) => (
               <div key={i} className="min-w-0 flex-[0_0_100%] h-full">
                 <img
-                  src={img.url}
+                  src={shopifyImg(img.url, { width: 900 })}
+                  srcSet={shopifySrcSet(img.url, [600, 900, 1200])}
+                  sizes="(min-width: 768px) 480px, 100vw"
                   alt={img.altText ?? "Product"}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "auto"}
+                  decoding={i === 0 ? "sync" : "async"}
                   className="w-full h-full object-cover"
                 />
               </div>
