@@ -5,6 +5,25 @@ export const SHOPIFY_STORE_PERMANENT_DOMAIN = "1fkhcv-di.myshopify.com";
 export const SHOPIFY_STOREFRONT_URL = `https://${SHOPIFY_STORE_PERMANENT_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;
 export const SHOPIFY_STOREFRONT_TOKEN = "fd90116220e99cb7baa4d1aa75309c61";
 
+/** Append Shopify CDN resize params. Shopify negotiates WebP/AVIF via Accept. */
+export function shopifyImg(url: string | undefined, opts: { width: number; height?: number }): string | undefined {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    if (!u.hostname.endsWith("cdn.shopify.com")) return url;
+    u.searchParams.set("width", String(opts.width));
+    if (opts.height) u.searchParams.set("height", String(opts.height));
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+export function shopifySrcSet(url: string | undefined, widths: number[]): string | undefined {
+  if (!url) return undefined;
+  return widths.map((w) => `${shopifyImg(url, { width: w })} ${w}w`).join(", ");
+}
+
 export interface ShopifyProduct {
   node: {
     id: string;
