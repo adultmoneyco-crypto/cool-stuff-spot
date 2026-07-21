@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
 import { createShopifyCart } from "@/lib/shopify";
+import { goToCheckout } from "@/lib/checkout";
 import type { ShopifyProduct } from "@/lib/shopify";
 import { shopifyImg, shopifySrcSet } from "@/lib/shopify";
 import { categoryFor } from "@/lib/productEmoji";
@@ -39,7 +40,7 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
     e.stopPropagation();
     if (!variant) return;
     const res = await createShopifyCart({ variantId: variant.id, quantity: 1 });
-    if (res?.checkoutUrl) window.location.href = res.checkoutUrl;
+    if (res?.checkoutUrl) goToCheckout(res.checkoutUrl);
   };
 
   return (
