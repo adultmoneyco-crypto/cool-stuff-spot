@@ -11,7 +11,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { useCartSync } from "@/hooks/useCartSync";
 import { formatINR } from "@/lib/price";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
-import { REVIEWS, REVIEW_STATS } from "@/lib/reviews";
+import { getReviewsForHandle, REVIEW_STATS } from "@/lib/reviews";
 
 const productQueryOptions = (handle: string) =>
   queryOptions({
@@ -122,6 +122,7 @@ function ProductDetail() {
   );
   const stock = useMemo(() => stockLeft(product.id), [product.id]);
   const { label: countdown, pct } = useCountdown(8);
+  const reviews = useMemo(() => getReviewsForHandle(handle), [handle]);
 
   const addItem = useCartStore((s) => s.addItem);
   const isLoading = useCartStore((s) => s.isLoading);
@@ -277,7 +278,7 @@ function ProductDetail() {
           </span>
         </div>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {REVIEWS.map((r, i) => (
+          {reviews.map((r, i) => (
             <div key={i} className="border border-border rounded-xl p-5 bg-background shadow-hard-sm flex flex-col gap-3">
               <span aria-label={`${r.rating} of 5`} className="text-primary-deep tracking-widest text-base">
                 {"★".repeat(r.rating)}<span className="text-border">{"☆".repeat(5 - r.rating)}</span>
