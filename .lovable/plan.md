@@ -1,24 +1,28 @@
-## 1. Product-specific reviews (bubble gun + popcorn maker)
+# Fix: checkout must be a top-level navigation with an intact session
 
-Edit `src/lib/reviews.ts`:
-- Add two new arrays of `ReviewTemplate`-style entries (rating + text + name, `verified: true`), using the exact copy you pasted — 10 bubble reviews and 15 popcorn reviews, as-is (no rewrites, keeping the lowercase/emoji/voice).
-- Add a keyword map, e.g.:
-  - bubble → matches product handle/title containing "bubble"
-  - popcorn → matches product handle/title containing "popcorn"
-- Update `reviewsForProduct(productId, title, count)` to also accept the handle (or just match on title): if the title/handle matches a keyed pool, return reviews from that pool (deterministic order via existing hash, sliced to `count`, default 6). Otherwise fall back to the current generic `{name}` templated pool.
+## Problem
 
-Edit `src/routes/product.$handle.tsx`:
-- Pass the product handle into `reviewsForProduct` so bubble/popcorn PDPs pick up the curated reviews. Home page reviews stay generic (unchanged).
+- Buy Now / Cash Out currently do `window.location.href = checkoutUrl`. Inside any framed context (the Lovable preview, and any embed) this navigates the **iframe**, so Shopify checkout renders inside the frame. Shopify checkout is not framable — it loses the cart cookie, so items disappear and inventory checks report false out-of-stock.
+- `formatCheckoutUrl` in `src/lib/shopify.ts` rewrites the returned `checkoutUrl` host to `checkout.adultmoney.co`. Because the cart was created against `1fkhcv-di.myshopify.com`, a hand-swapped host arrives without the session Shopify expects; Shopify then treats it as a new (empty) cart. The correct path is to let Shopify's own redirect send the shopper to `checkout.adultmoney.co` — Shopify does that automatically once the domain is configured as the checkout subdomain.
 
-No other review copy changes; existing generic pool stays for all other products.
+## Changes
 
-## 2. Clickable hero carousel slides
+1. **`src/lib/shopify.ts`**
+   - Stop overwriting `url.hostname`. Keep only the `channel=online_store` query param. Return Shopify's original checkout URL so the session cookie/domain match; Shopify's own redirect will send the user to `checkout.adultmoney.co`.
 
-Edit `src/routes/index.tsx` (`HeroCarousel`):
-- Track each slide's product handle alongside its image (change `slides` to `products.map(p => ({ image, handle: p.node.handle }))`).
-- Wrap each slide's `<img>` in a TanStack `<Link to="/product/$handle" params={{ handle }}>` so tapping/clicking the current slide navigates to that product's PDP.
-- Keep autoplay, dots, and existing styling intact; link fills the slide (`block w-full h-full`).
+2. **Add `src/lib/checkout.ts`** with a single helper `goToCheckout(url: string)` that always performs a **top-level** navigation:
+   - Try `window.top.location.href = url`.
+   - If cross-origin access to `window.top` throws (framed by a different origin), fall back to `window.open(url, '_top')`, then `window.location.href = url` as a last resort.
+   - This guarantees checkout replaces the whole tab, never loads inside an iframe.
 
-## Notes
-- Only the two files above change: `src/lib/reviews.ts` and `src/routes/index.tsx` (plus one line in `src/routes/product.$handle.tsx` to pass handle).
-- No design system, styling, or Shopify/cart logic changes.
+3. **Use `goToCheckout` everywhere checkout is triggered** (replaces the current `window.location.href = ...` calls):
+   - `src/components/CartDrawer.tsx` → `handleCheckout`
+   - `src/routes/product.$handle.tsx` → `onBuyNow` (both the desktop and sticky mobile buttons use the same handler)
+   - `src/components/ProductCard.tsx` → `onBuyNow`
+
+No other business logic, styling, or cart-state code changes.
+
+## Why this fixes it
+
+- Top-level navigation means Shopify checkout is never framed, so its session cookies and stock checks behave normally.
+- Preserving Shopify's returned host keeps the cart session intact; Shopify then does the `myshopify.com → checkout.adultmoney.co` redirect itself, which is the supported way to land shoppers on the custom checkout subdomain.
