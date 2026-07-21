@@ -1,24 +1,22 @@
-## 1. Product-specific reviews (bubble gun + popcorn maker)
+## Problem
+All checkout call sites already use `window.location.href = url` (CartDrawer, ProductCard, PDP) — no `window.open` / `_blank` remain. So the "new tab" behavior is coming from the runtime environment, not the code:
 
-Edit `src/lib/reviews.ts`:
-- Add two new arrays of `ReviewTemplate`-style entries (rating + text + name, `verified: true`), using the exact copy you pasted — 10 bubble reviews and 15 popcorn reviews, as-is (no rewrites, keeping the lowercase/emoji/voice).
-- Add a keyword map, e.g.:
-  - bubble → matches product handle/title containing "bubble"
-  - popcorn → matches product handle/title containing "popcorn"
-- Update `reviewsForProduct(productId, title, count)` to also accept the handle (or just match on title): if the title/handle matches a keyed pool, return reviews from that pool (deterministic order via existing hash, sliced to `count`, default 6). Otherwise fall back to the current generic `{name}` templated pool.
+- Inside the Lovable preview the app runs in a sandboxed iframe. A same-origin `window.location.href` assignment to an external domain (`checkout.adultmoney.co`) is often blocked/opened in a new tab by the iframe sandbox — this is preview-only, not what real users on `adultmoney.co` see.
+- On the published site the same code will navigate the top window in the same tab, unless the site itself is being embedded somewhere.
 
-Edit `src/routes/product.$handle.tsx`:
-- Pass the product handle into `reviewsForProduct` so bubble/popcorn PDPs pick up the curated reviews. Home page reviews stay generic (unchanged).
+## Fix
+Make the navigation always target the top-level window so it works identically in the preview iframe and on the live site:
 
-No other review copy changes; existing generic pool stays for all other products.
+1. Add a `goToCheckout(url)` helper in `src/lib/shopify.ts` that:
+   - Tries `window.top.location.href = url` (falls through gracefully if cross-origin blocks it).
+   - Falls back to `window.location.assign(url)`.
+2. Replace the three inline `window.location.href = url` call sites with `goToCheckout(url)`:
+   - `src/components/CartDrawer.tsx` (`handleCheckout`)
+   - `src/components/ProductCard.tsx` (`onBuyNow`)
+   - `src/routes/product.$handle.tsx` (Buy-now handler)
 
-## 2. Clickable hero carousel slides
+## Verification
+- Confirm no `window.open` / `_blank` remain (`rg`).
+- Test Buy Now from PDP, Buy Now from grid card, and Cash Out from cart drawer — all should navigate the current tab to `checkout.adultmoney.co/...`.
 
-Edit `src/routes/index.tsx` (`HeroCarousel`):
-- Track each slide's product handle alongside its image (change `slides` to `products.map(p => ({ image, handle: p.node.handle }))`).
-- Wrap each slide's `<img>` in a TanStack `<Link to="/product/$handle" params={{ handle }}>` so tapping/clicking the current slide navigates to that product's PDP.
-- Keep autoplay, dots, and existing styling intact; link fills the slide (`block w-full h-full`).
-
-## Notes
-- Only the two files above change: `src/lib/reviews.ts` and `src/routes/index.tsx` (plus one line in `src/routes/product.$handle.tsx` to pass handle).
-- No design system, styling, or Shopify/cart logic changes.
+Note: if you're only seeing the new-tab behavior inside the Lovable preview, that's the iframe sandbox and it will already behave correctly on the published `adultmoney.co` site — the helper above just makes it consistent in both places.
