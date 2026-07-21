@@ -14,7 +14,7 @@ export function CartDrawer() {
 
   const handleCheckout = () => {
     const url = getCheckoutUrl();
-    if (url) { window.open(url, "_blank"); setOpen(false); }
+    if (url) { setOpen(false); window.location.href = url; }
   };
 
   return (
