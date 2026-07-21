@@ -277,7 +277,7 @@ function ProductDetail() {
           </span>
         </div>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {reviewsForProduct(product.id, product.title, 6).map((r, i) => (
+          {reviewsForProduct(product.id, product.title, 6, product.handle).map((r, i) => (
             <div key={i} className="border border-border rounded-xl p-5 bg-background shadow-hard-sm flex flex-col gap-3">
               <span aria-label={`${r.rating} of 5`} className="text-primary-deep tracking-widest text-base">
                 {"★".repeat(r.rating)}<span className="text-border">{"☆".repeat(5 - r.rating)}</span>

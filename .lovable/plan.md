@@ -1,20 +1,24 @@
-## Goal
-Bring back the previous font weights so the type looks like before, while keeping the non-blocking font loading so Lighthouse doesn't regress.
+## 1. Product-specific reviews (bubble gun + popcorn maker)
 
-## Change
-Edit `src/routes/__root.tsx` only — update the Google Fonts `<link>` URL to request the full weight set again:
+Edit `src/lib/reviews.ts`:
+- Add two new arrays of `ReviewTemplate`-style entries (rating + text + name, `verified: true`), using the exact copy you pasted — 10 bubble reviews and 15 popcorn reviews, as-is (no rewrites, keeping the lowercase/emoji/voice).
+- Add a keyword map, e.g.:
+  - bubble → matches product handle/title containing "bubble"
+  - popcorn → matches product handle/title containing "popcorn"
+- Update `reviewsForProduct(productId, title, count)` to also accept the handle (or just match on title): if the title/handle matches a keyed pool, return reviews from that pool (deterministic order via existing hash, sliced to `count`, default 6). Otherwise fall back to the current generic `{name}` templated pool.
 
-- Space Grotesk: 400, 500, 600, 700
-- Space Mono: 400, 700
-- Pixelify Sans: 400, 700
+Edit `src/routes/product.$handle.tsx`:
+- Pass the product handle into `reviewsForProduct` so bubble/popcorn PDPs pick up the curated reviews. Home page reviews stay generic (unchanged).
 
-Keep the existing non-blocking pattern intact (`rel="stylesheet"` with `media="print"` + `onLoad="this.media='all'"`, plus the `<noscript>` fallback and the `fonts.googleapis.com` / `fonts.gstatic.com` preconnects).
+No other review copy changes; existing generic pool stays for all other products.
 
-No other files change. No component, styles.css, or design-token edits.
+## 2. Clickable hero carousel slides
 
-## Why this works
-The visible font difference came from dropping 400/600 weights — text that was 400 fell back to 500, and 600 fell back to 700, making everything look heavier/off. Restoring the weights on the same async link tag returns the original appearance without making the stylesheet render-blocking again.
+Edit `src/routes/index.tsx` (`HeroCarousel`):
+- Track each slide's product handle alongside its image (change `slides` to `products.map(p => ({ image, handle: p.node.handle }))`).
+- Wrap each slide's `<img>` in a TanStack `<Link to="/product/$handle" params={{ handle }}>` so tapping/clicking the current slide navigates to that product's PDP.
+- Keep autoplay, dots, and existing styling intact; link fills the slide (`block w-full h-full`).
 
-## Verification
-- Reload the home page and PDP; headings and body text should match the earlier look.
-- Lighthouse Performance should stay in the same range (fonts still load non-blocking).
+## Notes
+- Only the two files above change: `src/lib/reviews.ts` and `src/routes/index.tsx` (plus one line in `src/routes/product.$handle.tsx` to pass handle).
+- No design system, styling, or Shopify/cart logic changes.

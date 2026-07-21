@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Suspense, useEffect, useState } from "react";
 import { PRODUCTS_QUERY, storefrontApiRequest, shopifyImg, shopifySrcSet, type ShopifyProduct } from "@/lib/shopify";
@@ -78,8 +78,12 @@ function HeroFallback() {
 
 function HeroCarousel({ products }: { products: ShopifyProduct[] }) {
   const slides = products
-    .map((p) => p.node.images.edges[0]?.node)
-    .filter((i): i is { url: string; altText: string | null } => !!i)
+    .map((p) => {
+      const image = p.node.images.edges[0]?.node;
+      if (!image) return null;
+      return { image, handle: p.node.handle, title: p.node.title };
+    })
+    .filter((s): s is { image: { url: string; altText: string | null }; handle: string; title: string } => !!s)
     .slice(0, 8);
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true, align: "center" },
@@ -109,16 +113,23 @@ function HeroCarousel({ products }: { products: ShopifyProduct[] }) {
           <div className="flex h-full">
             {slides.map((img, i) => (
               <div key={i} className="min-w-0 flex-[0_0_100%] h-full">
-                <img
-                  src={shopifyImg(img.url, { width: 900 })}
-                  srcSet={shopifySrcSet(img.url, [600, 900, 1200])}
-                  sizes="(min-width: 768px) 480px, 100vw"
-                  alt={img.altText ?? "Product"}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  fetchPriority={i === 0 ? "high" : "auto"}
-                  decoding={i === 0 ? "sync" : "async"}
-                  className="w-full h-full object-cover"
-                />
+                <Link
+                  to="/product/$handle"
+                  params={{ handle: img.handle }}
+                  aria-label={`View ${img.title}`}
+                  className="block w-full h-full"
+                >
+                  <img
+                    src={shopifyImg(img.image.url, { width: 900 })}
+                    srcSet={shopifySrcSet(img.image.url, [600, 900, 1200])}
+                    sizes="(min-width: 768px) 480px, 100vw"
+                    alt={img.image.altText ?? img.title}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    fetchPriority={i === 0 ? "high" : "auto"}
+                    decoding={i === 0 ? "sync" : "async"}
+                    className="w-full h-full object-cover"
+                  />
+                </Link>
               </div>
             ))}
           </div>
