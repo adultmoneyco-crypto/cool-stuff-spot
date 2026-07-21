@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Suspense, useEffect, useState } from "react";
 import { PRODUCTS_QUERY, storefrontApiRequest, shopifyImg, shopifySrcSet, type ShopifyProduct } from "@/lib/shopify";
@@ -78,8 +78,11 @@ function HeroFallback() {
 
 function HeroCarousel({ products }: { products: ShopifyProduct[] }) {
   const slides = products
-    .map((p) => p.node.images.edges[0]?.node)
-    .filter((i): i is { url: string; altText: string | null } => !!i)
+    .map((p) => {
+      const img = p.node.images.edges[0]?.node;
+      return img ? { img, handle: p.node.handle, title: p.node.title } : null;
+    })
+    .filter((s): s is { img: { url: string; altText: string | null }; handle: string; title: string } => !!s)
     .slice(0, 8);
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true, align: "center" },
@@ -107,19 +110,25 @@ function HeroCarousel({ products }: { products: ShopifyProduct[] }) {
       <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg overflow-hidden aspect-square">
         <div ref={emblaRef} className="h-full overflow-hidden">
           <div className="flex h-full">
-            {slides.map((img, i) => (
-              <div key={i} className="min-w-0 flex-[0_0_100%] h-full">
+            {slides.map((s, i) => (
+              <Link
+                key={i}
+                to="/product/$handle"
+                params={{ handle: s.handle }}
+                aria-label={s.title}
+                className="min-w-0 flex-[0_0_100%] h-full block"
+              >
                 <img
-                  src={shopifyImg(img.url, { width: 900 })}
-                  srcSet={shopifySrcSet(img.url, [600, 900, 1200])}
+                  src={shopifyImg(s.img.url, { width: 900 })}
+                  srcSet={shopifySrcSet(s.img.url, [600, 900, 1200])}
                   sizes="(min-width: 768px) 480px, 100vw"
-                  alt={img.altText ?? "Product"}
+                  alt={s.img.altText ?? s.title}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "auto"}
                   decoding={i === 0 ? "sync" : "async"}
                   className="w-full h-full object-cover"
                 />
-              </div>
+              </Link>
             ))}
           </div>
         </div>
