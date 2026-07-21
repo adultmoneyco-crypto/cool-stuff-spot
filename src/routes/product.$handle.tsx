@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter, notFound } from "@tanstack/react-rout
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Loader2, Plus, Zap } from "lucide-react";
-import { PRODUCT_BY_HANDLE_QUERY, createShopifyCart, storefrontApiRequest, shopifyImg, shopifySrcSet, goToCheckout } from "@/lib/shopify";
+import { PRODUCT_BY_HANDLE_QUERY, createShopifyCart, storefrontApiRequest, shopifyImg, shopifySrcSet } from "@/lib/shopify";
 import { stockLeft, discountPct } from "@/lib/urgency";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
@@ -142,7 +142,7 @@ function ProductDetail() {
   const onBuyNow = async () => {
     if (!variant) return;
     const res = await createShopifyCart({ variantId: variant.id, quantity: 1 });
-    if (res?.checkoutUrl) goToCheckout(res.checkoutUrl);
+    if (res?.checkoutUrl) window.location.href = res.checkoutUrl;
   };
 
   const hero = images[activeImg]?.node ?? images[0]?.node;
