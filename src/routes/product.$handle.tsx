@@ -11,7 +11,8 @@ import { useCartStore } from "@/stores/cartStore";
 import { useCartSync } from "@/hooks/useCartSync";
 import { formatINR } from "@/lib/price";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
-import { REVIEWS, REVIEW_STATS } from "@/lib/reviews";
+import { REVIEW_STATS, reviewsForProduct } from "@/lib/reviews";
+import { ProductDescription } from "@/components/ProductDescription";
 
 const productQueryOptions = (handle: string) =>
   queryOptions({
@@ -141,7 +142,7 @@ function ProductDetail() {
   const onBuyNow = async () => {
     if (!variant) return;
     const res = await createShopifyCart({ variantId: variant.id, quantity: 1 });
-    if (res?.checkoutUrl) window.open(res.checkoutUrl, "_blank");
+    if (res?.checkoutUrl) window.location.href = res.checkoutUrl;
   };
 
   const hero = images[activeImg]?.node ?? images[0]?.node;
@@ -259,13 +260,12 @@ function ProductDetail() {
             <span>✓ SECURE CHECKOUT</span>
           </div>
 
-          {product.description && (
-            <div className="mt-7 text-[15px] text-muted-foreground whitespace-pre-line leading-relaxed">
-              {product.description}
-            </div>
-          )}
         </div>
       </div>
+
+      {product.description && (
+        <ProductDescription description={product.description} />
+      )}
 
       {/* Reviews grid */}
       <section className="mt-14">
@@ -277,7 +277,7 @@ function ProductDetail() {
           </span>
         </div>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {REVIEWS.map((r, i) => (
+          {reviewsForProduct(product.id, product.title, 6).map((r, i) => (
             <div key={i} className="border border-border rounded-xl p-5 bg-background shadow-hard-sm flex flex-col gap-3">
               <span aria-label={`${r.rating} of 5`} className="text-primary-deep tracking-widest text-base">
                 {"★".repeat(r.rating)}<span className="text-border">{"☆".repeat(5 - r.rating)}</span>
