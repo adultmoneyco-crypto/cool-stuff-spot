@@ -13,6 +13,7 @@ import { formatINR } from "@/lib/price";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
 import { getReviewsForHandle, productKeyForHandle, statsFor } from "@/lib/reviews";
 import { PRODUCT_CONTENT, autoHighlights } from "@/lib/productHighlights";
+import { HighlightIcon } from "@/components/HighlightIcon";
 import { ReviewCard, Stars } from "@/components/ReviewsGrid";
 import { useReviewPhotos, allocatePhotos } from "@/hooks/useReviewPhotos";
 
@@ -302,7 +303,7 @@ function ProductDetail() {
                     key={h.label}
                     className="flex items-start gap-2.5 border border-border rounded-xl bg-background px-3 py-2.5"
                   >
-                    <span aria-hidden className="text-lg leading-none shrink-0">{h.icon}</span>
+                    <HighlightIcon name={h.icon} />
                     <span className="text-[14px] font-semibold leading-snug min-w-0">{h.label}</span>
                   </li>
                 ))}
