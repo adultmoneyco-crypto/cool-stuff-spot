@@ -269,7 +269,7 @@ function ProductDetail() {
               disabled={isLoading || !variant?.availableForSale}
               className="w-full inline-flex items-center justify-center gap-2 font-bold text-base bg-primary text-primary-foreground border border-border rounded-xl px-6 py-4 shadow-hard-sm hover:brightness-95 active:translate-x-[1px] active:translate-y-[1px] transition disabled:opacity-60"
             >
-              <Zap className="w-5 h-5" /> Buy it now — express checkout
+              <Zap className="w-5 h-5" /> Buy it now, express checkout
             </button>
             <button
               onClick={onAdd}
