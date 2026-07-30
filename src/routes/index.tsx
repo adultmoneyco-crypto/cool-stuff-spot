@@ -10,6 +10,7 @@ import { useCartSync } from "@/hooks/useCartSync";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
+import { MessagesSquare, Truck, ShieldCheck } from "lucide-react";
 
 const productsQueryOptions = queryOptions({
   queryKey: ["products"],
