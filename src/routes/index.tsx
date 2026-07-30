@@ -5,10 +5,12 @@ import { PRODUCTS_QUERY, storefrontApiRequest, shopifyImg, shopifySrcSet, type S
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ReviewsGrid } from "@/components/ReviewsGrid";
+import { REVIEW_STATS } from "@/lib/reviews";
 import { useCartSync } from "@/hooks/useCartSync";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
+import { MessagesSquare, Truck, ShieldCheck } from "lucide-react";
 
 const productsQueryOptions = queryOptions({
   queryKey: ["products"],
@@ -26,9 +28,12 @@ export const Route = createFileRoute("/")({
     const preloadUrl = shopifyImg(firstImg, { width: 900 });
     return {
     meta: [
-      { title: "Adult Money — Fun gadgets & random loot for grown-ups" },
-      { property: "og:title", content: "Adult Money — Fun gadgets & random loot for grown-ups" },
-      { property: "og:description", content: "Adult Money is a curated drop of fun gadgets, gizmos and random stuff for young adults with disposable income. New finds, weekly." },
+      { title: "Adult Money · Fun gadgets and random loot for grown-ups" },
+      { name: "description", content: "A small, hand-picked shop of fun gadgets and pocket-sized treats. Dispatched in 24 hours, shipped across India." },
+      { property: "og:title", content: "Adult Money · Fun gadgets and random loot for grown-ups" },
+      { property: "og:description", content: "A small, hand-picked shop of fun gadgets and pocket-sized treats. Dispatched in 24 hours, shipped across India." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "/" },
     ],
     links: [
@@ -157,14 +162,14 @@ function Hero() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-10 sm:py-14 grid md:grid-cols-[1.05fr_0.95fr] gap-10 md:gap-12 items-center">
         <div>
           <span className="inline-flex items-center gap-2 font-mono text-[12px] font-bold tracking-[1.5px] bg-primary text-primary-foreground border border-border rounded-full px-3.5 py-1.5">
-            CURATED · SHIPS FAST
+            HAND-PICKED · SHIPS IN 24H
           </span>
           <h1 className="mt-5 text-[clamp(40px,6vw,68px)] font-bold leading-[1.02] -tracking-[1.5px]">
             Fun stuff to spend<br />
             <span className="text-primary-deep">adult money</span> on.
           </h1>
           <p className="mt-5 max-w-[460px] text-[17px] leading-relaxed text-muted-foreground">
-            Curated gadgets, weird gear, and pocket-sized treats — sourced, tested, and shipped fast across India by a team you can trust.
+            A short list of gadgets and pocket-sized treats we actually use ourselves. Ordered before 4pm, it ships the same day, anywhere in India.
           </p>
           <div className="mt-7 flex flex-wrap gap-3.5">
             <a
@@ -177,9 +182,11 @@ function Hero() {
           <div className="mt-6 flex items-center gap-5 flex-wrap">
             <div className="flex items-center gap-2">
               <span aria-hidden className="text-primary-deep tracking-widest text-base">★★★★★</span>
-              <span className="text-sm font-semibold">4.6 · 100+ reviews</span>
+              <span className="text-sm font-semibold">
+                {REVIEW_STATS.average} · {REVIEW_STATS.count} reviews
+              </span>
             </div>
-            <span className="font-mono text-[13px] text-muted-foreground">Trusted & reliable</span>
+            <span className="font-mono text-[13px] text-muted-foreground">Ships across India</span>
           </div>
         </div>
         <HeroCarousel products={products} />
@@ -192,8 +199,8 @@ function TrustStrip() {
   return (
     <section className="border-y border-border bg-secondary">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-3.5 flex flex-wrap justify-center gap-x-10 gap-y-2 font-mono text-[13px] font-bold tracking-[0.5px]">
-        <span>✓ TRUSTED SELLER</span>
-        <span>✓ SHIPS FAST</span>
+        <span>✓ VERIFIED SELLER</span>
+        <span>✓ DISPATCHED IN 24H</span>
         <span>✓ QUALITY CHECKED</span>
         <span>✓ SECURE CHECKOUT</span>
       </div>
@@ -221,7 +228,7 @@ function Products() {
       <section id="shop" className="mx-auto max-w-6xl px-5 sm:px-6 pt-11 pb-2">
         <h2 className="text-[30px] font-bold -tracking-[0.5px]">Shop everything</h2>
         <p className="text-[15px] text-muted-foreground mt-2">
-          Hand-picked, tested, and ready to ship across India.
+          Everything we stock right now. Each one is in hand and ready to ship.
         </p>
       </section>
       <section className="mx-auto max-w-6xl px-5 sm:px-6 pt-6 pb-2">
@@ -243,16 +250,16 @@ function Products() {
 
 function GuaranteeBand() {
   const items = [
-    { icon: "🤝", title: "Trusted & reliable", copy: "Real people, real support. We answer fast and stand by every order." },
-    { icon: "🚚", title: "Ships fast", copy: "Dispatched same-day. Delivered quick across India." },
-    { icon: "🔒", title: "Secure checkout", copy: "UPI, cards, wallets & Shop Pay. Encrypted, PCI-compliant." },
+    { Icon: MessagesSquare, title: "Real support", copy: "A small team reads every message and usually replies the same day." },
+    { Icon: Truck, title: "Dispatched in 24h", copy: "Orders placed before 4pm IST leave the same day." },
+    { Icon: ShieldCheck, title: "Secure checkout", copy: "UPI, cards and wallets, handled by Shopify payments." },
   ];
   return (
     <section className="mx-auto max-w-6xl px-5 sm:px-6 mt-14">
       <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg p-8 sm:p-9 grid sm:grid-cols-3 gap-7 text-center">
         {items.map((it) => (
-          <div key={it.title}>
-            <div className="text-3xl">{it.icon}</div>
+          <div key={it.title} className="flex flex-col items-center">
+            <it.Icon className="w-7 h-7 text-primary-deep" aria-hidden />
             <h4 className="mt-2.5 mb-1.5 text-[17px] font-bold">{it.title}</h4>
             <p className="text-[13.5px] leading-snug text-muted-foreground">{it.copy}</p>
           </div>
@@ -268,8 +275,8 @@ function About() {
       <div className="mx-auto max-w-3xl px-5 sm:px-6 py-14 sm:py-20 text-center">
         <h2 className="text-[28px] sm:text-[36px] font-bold -tracking-[0.5px]">How it works</h2>
         <p className="mt-4 text-muted-foreground leading-relaxed text-[15px]">
-          We hunt weird, delightful things. You spend your first grown-up paycheck on them.
-          Real Shopify checkout, secure payments, ships worldwide.
+          We find small, odd, genuinely fun things, order a batch, and keep the ones that hold up.
+          Payment runs through Shopify, and orders ship from India.
         </p>
       </div>
     </section>
@@ -282,7 +289,7 @@ function Footer() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-9 flex flex-wrap gap-4 items-center justify-between">
         <img src={logoAsset.url} alt="Adult Money" className="h-9 w-auto border border-border rounded-[10px]" />
         <p className="text-[13px] text-muted-foreground m-0">
-          © {new Date().getFullYear()} Adult Money · Made for people with their own money.
+          © {new Date().getFullYear()} Adult Money · Ships across India.
         </p>
       </div>
     </footer>
