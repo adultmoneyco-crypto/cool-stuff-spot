@@ -11,7 +11,10 @@ import { useCartStore } from "@/stores/cartStore";
 import { useCartSync } from "@/hooks/useCartSync";
 import { formatINR } from "@/lib/price";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
-import { getReviewsForHandle, REVIEW_STATS } from "@/lib/reviews";
+import { getReviewsForHandle, productKeyForHandle, statsFor } from "@/lib/reviews";
+import { PRODUCT_CONTENT, autoHighlights } from "@/lib/productHighlights";
+import { ReviewCard, Stars } from "@/components/ReviewsGrid";
+import { useReviewPhotos, allocatePhotos } from "@/hooks/useReviewPhotos";
 
 const productQueryOptions = (handle: string) =>
   queryOptions({
@@ -30,7 +33,7 @@ export const Route = createFileRoute("/product/$handle")({
     context.queryClient.ensureQueryData(productQueryOptions(params.handle)),
   head: ({ params, loaderData }) => ({
     meta: [
-      { title: `${loaderData?.title ?? "Product"} — Adult Money` },
+      { title: `${loaderData?.title ?? "Product"} · Adult Money` },
       { name: "description", content: (loaderData?.description ?? "").slice(0, 155) || "Adult Money product" },
       { property: "og:title", content: loaderData?.title ?? "Adult Money" },
       { property: "og:type", content: "product" },
@@ -123,6 +126,18 @@ function ProductDetail() {
   const stock = useMemo(() => stockLeft(product.id), [product.id]);
   const { label: countdown, pct } = useCountdown(8);
   const reviews = useMemo(() => getReviewsForHandle(handle), [handle]);
+  const reviewStats = useMemo(() => statsFor(reviews.length ? reviews : [{ rating: 5, text: "", name: "" }]), [reviews]);
+  const productKey = productKeyForHandle(handle);
+  const content = productKey ? PRODUCT_CONTENT[productKey] : null;
+  const highlights = useMemo(
+    () => content?.highlights ?? autoHighlights(product.description ?? ""),
+    [content, product.description],
+  );
+  const { data: photos } = useReviewPhotos();
+  const photoByIndex = useMemo(
+    () => (photos && productKey ? allocatePhotos(photos, productKey, reviews.length) : {}),
+    [photos, productKey, reviews.length],
+  );
 
   const addItem = useCartStore((s) => s.addItem);
   const isLoading = useCartStore((s) => s.isLoading);
@@ -195,6 +210,17 @@ function ProductDetail() {
             BESTSELLER
           </span>
           <h1 className="mt-3 text-3xl sm:text-4xl font-bold -tracking-[0.5px] leading-tight">{product.title}</h1>
+          {reviews.length > 0 && (
+            <a href="#reviews" className="mt-2 inline-flex items-center gap-2 hover:opacity-80">
+              <Stars rating={reviewStats.average} />
+              <span className="font-mono text-[13px] font-bold">
+                {reviewStats.average} · {reviewStats.count} reviews
+              </span>
+            </a>
+          )}
+          {content && (
+            <p className="mt-3 text-[15.5px] leading-relaxed text-muted-foreground">{content.tagline}</p>
+          )}
 
           <div className="mt-5 flex items-end gap-3 flex-wrap">
             <span className="font-mono text-4xl sm:text-5xl font-bold text-primary-deep leading-none">{formatINR(priceNum)}</span>
@@ -254,52 +280,108 @@ function ProductDetail() {
             </button>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[12px] font-bold tracking-[0.5px]">
-            <span>✓ TRUSTED SELLER</span>
-            <span>✓ SHIPS IN 24H</span>
-            <span>✓ SECURE CHECKOUT</span>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {["Verified seller", "Ships in 24h", "Secure checkout", "Quality checked", "Ships across India"].map((b) => (
+              <span
+                key={b}
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-[0.5px] bg-secondary border border-border rounded-full px-2.5 py-1"
+              >
+                ✓ {b.toUpperCase()}
+              </span>
+            ))}
           </div>
 
-          {product.description && (
-            <div className="mt-7 text-[15px] text-muted-foreground whitespace-pre-line leading-relaxed">
-              {product.description}
+          {highlights.length > 0 && (
+            <div className="mt-7">
+              <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+                Highlights
+              </h2>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {highlights.map((h) => (
+                  <li
+                    key={h.label}
+                    className="flex items-start gap-2.5 border border-border rounded-xl bg-background px-3 py-2.5"
+                  >
+                    <span aria-hidden className="text-lg leading-none shrink-0">{h.icon}</span>
+                    <span className="text-[14px] font-semibold leading-snug min-w-0">{h.label}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
+          )}
+
+          {content && (
+            <div className="mt-6">
+              <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+                Why people buy it
+              </h2>
+              <ul className="space-y-1.5">
+                {content.why.map((w) => (
+                  <li key={w} className="flex gap-2 text-[14.5px] leading-snug text-muted-foreground">
+                    <span aria-hidden className="text-primary-deep font-bold">•</span>
+                    <span>{w}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {content && (
+            <div className="mt-6 border border-border rounded-xl overflow-hidden">
+              <h2 className="text-xs font-mono font-bold uppercase tracking-wider bg-secondary border-b border-border px-4 py-2.5">
+                Details
+              </h2>
+              <dl className="divide-y divide-border">
+                {content.specs.map((s) => (
+                  <div key={s.label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-4 py-2.5">
+                    <dt className="text-[13px] font-mono font-bold text-muted-foreground">{s.label}</dt>
+                    <dd className="text-[14px] min-w-0">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {product.description && (
+            <Accordion type="single" collapsible className="mt-4">
+              <AccordionItem value="desc" className="border border-border rounded-xl bg-background px-4">
+                <AccordionTrigger className="text-left font-bold hover:no-underline">
+                  Read full description
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground text-[14.5px] whitespace-pre-line leading-relaxed">
+                  {product.description}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           )}
         </div>
       </div>
 
       {/* Reviews grid */}
-      <section className="mt-14">
-        <div className="flex items-baseline gap-3 flex-wrap">
-          <h2 className="text-2xl font-bold -tracking-[0.3px]">Reviews</h2>
-          <span aria-hidden className="text-primary-deep tracking-widest text-base">★★★★★</span>
-          <span className="font-mono text-[13px] font-bold">
-            {REVIEW_STATS.average} · {REVIEW_STATS.count} reviews
-          </span>
-        </div>
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {reviews.map((r, i) => (
-            <div key={i} className="border border-border rounded-xl p-5 bg-background shadow-hard-sm flex flex-col gap-3">
-              <span aria-label={`${r.rating} of 5`} className="text-primary-deep tracking-widest text-base">
-                {"★".repeat(r.rating)}<span className="text-border">{"☆".repeat(5 - r.rating)}</span>
-              </span>
-              <p className="text-[14px] leading-relaxed">{r.text}</p>
-              <div className="border-t border-border pt-2.5 flex items-center justify-between gap-3">
-                <span className="font-bold text-sm">{r.name}</span>
-                {r.verified && <span className="font-mono text-[11px] font-bold text-primary-deep tracking-wider">✓ VERIFIED</span>}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {reviews.length > 0 && (
+        <section id="reviews" className="mt-14 scroll-mt-20">
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <h2 className="text-2xl font-bold -tracking-[0.3px]">Reviews</h2>
+            <Stars rating={reviewStats.average} />
+            <span className="font-mono text-[13px] font-bold">
+              {reviewStats.average} · {reviewStats.count} reviews
+            </span>
+          </div>
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {reviews.map((r, i) => (
+              <ReviewCard key={i} r={r} photo={photoByIndex[i]} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 3-up guarantee band */}
       <section className="mt-12">
         <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg p-6 sm:p-8 grid sm:grid-cols-3 gap-6 text-center">
           {[
-            { icon: "🤝", title: "Trusted & reliable", copy: "Real people, real support. We stand by every order." },
-            { icon: "🚚", title: "Ships in 24h", copy: "Dispatched same-day. Delivered fast across India." },
-            { icon: "🔒", title: "Secure checkout", copy: "UPI, cards, wallets. Encrypted and PCI-compliant." },
+            { icon: "🤝", title: "Real support", copy: "A small team answers every message, usually the same day." },
+            { icon: "🚚", title: "Dispatched in 24h", copy: "Orders placed before 4pm IST leave the same day." },
+            { icon: "🔒", title: "Secure checkout", copy: "UPI, cards and wallets, handled by Shopify payments." },
           ].map((it) => (
             <div key={it.title}>
               <div className="text-3xl">{it.icon}</div>
@@ -315,9 +397,9 @@ function ProductDetail() {
         <h2 className="text-2xl font-bold -tracking-[0.3px] mb-4">Questions, answered</h2>
         <Accordion type="single" collapsible className="space-y-3">
           {[
-            { q: "How fast is shipping?", a: "Same-day dispatch on orders before 4pm IST. Most metros in 2–3 days, rest of India in 4–6 days." },
-            { q: "Have a question or issue?", a: "Message us any time — we're a real, responsive team and we'll sort it out fast." },
-            { q: "Is checkout secure?", a: "Yes — checkout runs on Shopify with PCI-compliant, encrypted payments. UPI, cards and wallets supported." },
+            { q: "How fast is shipping?", a: "Orders placed before 4pm IST go out the same day. Most metros get it in 2 to 3 days, the rest of India in 4 to 6 days." },
+            { q: "Have a question or issue?", a: "Message us any time. A real person reads it and we sort it out quickly." },
+            { q: "Is checkout secure?", a: "Yes. Checkout runs on Shopify with encrypted, PCI-compliant payments. UPI, cards and wallets are supported." },
             { q: "Do you ship outside India?", a: "Right now we ship across India only." },
           ].map((f, i) => (
             <AccordionItem key={i} value={`faq-${i}`} className="border border-border rounded-xl bg-background px-4">
