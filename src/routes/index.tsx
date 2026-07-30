@@ -249,16 +249,16 @@ function Products() {
 
 function GuaranteeBand() {
   const items = [
-    { icon: "🤝", title: "Real support", copy: "A small team reads every message and usually replies the same day." },
-    { icon: "🚚", title: "Dispatched in 24h", copy: "Orders placed before 4pm IST leave the same day." },
-    { icon: "🔒", title: "Secure checkout", copy: "UPI, cards and wallets, handled by Shopify payments." },
+    { Icon: MessagesSquare, title: "Real support", copy: "A small team reads every message and usually replies the same day." },
+    { Icon: Truck, title: "Dispatched in 24h", copy: "Orders placed before 4pm IST leave the same day." },
+    { Icon: ShieldCheck, title: "Secure checkout", copy: "UPI, cards and wallets, handled by Shopify payments." },
   ];
   return (
     <section className="mx-auto max-w-6xl px-5 sm:px-6 mt-14">
       <div className="border border-border rounded-[18px] bg-secondary shadow-hard-lg p-8 sm:p-9 grid sm:grid-cols-3 gap-7 text-center">
         {items.map((it) => (
-          <div key={it.title}>
-            <div className="text-3xl">{it.icon}</div>
+          <div key={it.title} className="flex flex-col items-center">
+            <it.Icon className="w-7 h-7 text-primary-deep" aria-hidden />
             <h4 className="mt-2.5 mb-1.5 text-[17px] font-bold">{it.title}</h4>
             <p className="text-[13.5px] leading-snug text-muted-foreground">{it.copy}</p>
           </div>
