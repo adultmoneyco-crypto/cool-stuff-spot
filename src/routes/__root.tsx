@@ -78,7 +78,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Adult Money — Fun gadgets & random loot for grown-ups" },
+      { title: "Adult Money · Fun gadgets and random loot for grown-ups" },
       {
         name: "description",
         content:
@@ -86,11 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "theme-color", content: "#f7f2e0" },
       { property: "og:site_name", content: "Adult Money" },
-      { property: "og:title", content: "Adult Money — Fun gadgets & random loot for grown-ups" },
+      { property: "og:title", content: "Adult Money · Fun gadgets and random loot for grown-ups" },
       { property: "og:description", content: "Adult Money is a curated drop of fun gadgets, gizmos and random stuff for young adults with disposable income. New finds, weekly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Adult Money — Fun gadgets & random loot for grown-ups" },
+      { name: "twitter:title", content: "Adult Money · Fun gadgets and random loot for grown-ups" },
       { name: "twitter:description", content: "Adult Money is a curated drop of fun gadgets, gizmos and random stuff for young adults with disposable income. New finds, weekly." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/4e93b37b-9274-408a-939c-5cdb7239db07/id-preview-490ea74f--51ab6ee0-c68b-4ef2-a99b-c6d5499944a2.lovable.app-1783945924763.png" },
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/4e93b37b-9274-408a-939c-5cdb7239db07/id-preview-490ea74f--51ab6ee0-c68b-4ef2-a99b-c6d5499944a2.lovable.app-1783945924763.png" },
