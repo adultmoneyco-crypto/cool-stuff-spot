@@ -5,12 +5,13 @@ export interface Review {
   verified?: boolean;
 }
 
-export type ProductKey = "chill-lights" | "binge-engine" | "duckeys";
+export type ProductKey = "chill-lights" | "binge-engine" | "duckeys" | "starry-night";
 
 export const PRODUCT_KEYS: { key: ProductKey; label: string }[] = [
   { key: "chill-lights", label: "Bubble Cigs (Chill Pack)" },
   { key: "binge-engine", label: "Binge Engine (Popcorn Maker)" },
   { key: "duckeys", label: "Duckeys Clicker Keychain" },
+  { key: "starry-night", label: "Starry Night DIY Diamond Painting" },
 ];
 
 /** Map a Shopify handle to the internal product key used for reviews and photos. */
@@ -19,6 +20,7 @@ export function productKeyForHandle(handle: string): ProductKey | null {
   if (h.includes("bubble") || h.includes("chill")) return "chill-lights";
   if (h.includes("binge") || h.includes("popcorn")) return "binge-engine";
   if (h.includes("duck")) return "duckeys";
+  if (h.includes("starry") || h.includes("diamond") || h.includes("painting")) return "starry-night";
   return null;
 }
 
