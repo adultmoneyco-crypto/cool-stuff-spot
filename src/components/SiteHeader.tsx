@@ -7,6 +7,29 @@ const NAV = [
   { href: "#about", label: "About" },
 ];
 
+const MARQUEE_ITEMS = [
+  "✓ FREE SHIPPING",
+  "✓ VERIFIED SELLER",
+  "✓ DISPATCHED IN 24H",
+  "✓ QUALITY CHECKED",
+  "✓ SECURE CHECKOUT",
+];
+
+function MarqueeBar() {
+  const sequence = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+  return (
+    <div className="w-full overflow-hidden border-b border-border bg-primary text-primary-foreground">
+      <div className="marquee-track py-1.5 font-mono text-[12px] font-bold tracking-[0.5px]">
+        {sequence.map((item, i) => (
+          <span key={i} className="mx-5 inline-block">
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur-sm">
