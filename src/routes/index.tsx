@@ -161,7 +161,7 @@ function Hero() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-10 sm:py-14 grid md:grid-cols-[1.05fr_0.95fr] gap-10 md:gap-12 items-center">
         <div>
           <span className="inline-flex items-center gap-2 font-mono text-[12px] font-bold tracking-[1.5px] bg-primary text-primary-foreground border border-border rounded-full px-3.5 py-1.5">
-            HAND-PICKED · SHIPS IN 24H
+            FREE SHIPPING · HAND-PICKED · SHIPS IN 24H
           </span>
           <h1 className="mt-5 text-[clamp(40px,6vw,68px)] font-bold leading-[1.02] -tracking-[1.5px]">
             Fun stuff to spend<br />
