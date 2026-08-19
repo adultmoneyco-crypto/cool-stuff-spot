@@ -282,7 +282,7 @@ function ProductDetail() {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {["Verified seller", "Ships in 24h", "Secure checkout", "Quality checked", "Ships across India"].map((b) => (
+            {["Free shipping", "Verified seller", "Ships in 24h", "Secure checkout", "Quality checked", "Ships across India"].map((b) => (
               <span
                 key={b}
                 className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-[0.5px] bg-secondary border border-border rounded-full px-2.5 py-1"
