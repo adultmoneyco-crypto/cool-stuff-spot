@@ -32,6 +32,8 @@ function MarqueeBar() {
 
 export function SiteHeader() {
   return (
+    <>
+    <MarqueeBar />
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur-sm">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center shrink-0">
@@ -51,5 +53,6 @@ export function SiteHeader() {
         <CartDrawer />
       </div>
     </header>
+    </>
   );
 }
