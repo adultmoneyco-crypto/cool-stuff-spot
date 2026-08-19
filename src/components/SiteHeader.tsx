@@ -16,7 +16,7 @@ const MARQUEE_ITEMS = [
 ];
 
 function MarqueeBar() {
-  const sequence = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+  const sequence = Array.from({ length: 8 }, () => MARQUEE_ITEMS).flat();
   return (
     <div className="w-full overflow-hidden border-b border-border bg-primary text-primary-foreground">
       <div className="marquee-track py-1.5 font-mono text-[12px] font-bold tracking-[0.5px]">
