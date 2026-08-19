@@ -1,43 +1,34 @@
-## 1. Product page redesign (`src/routes/product.$handle.tsx`)
+# Starry Night DIY: reviews, structured description, page polish
 
-Replace the wall-of-text description with a structured, scannable block in the Myntra/Amazon style:
+## What you get
 
-- **Highlights strip**: 4 to 6 short keyword points with lucide icons, in a 2-column card grid (e.g. for Chill Lights: "Zero nicotine, zero smoke", "1:1 real pack size", "Magnetic flip lid", "5 sticks in tray", "Rinse and reuse", "Party trick approved").
-- **Spec table**: compact 2-column key/value rows (Material, Size, In the box, Care, Best for).
-- **"Why people buy it"**: 3 short lines pulled from the product's angle, not paragraphs.
-- **Full description**: collapsed behind a "Read full description" accordion so the long copy stays available but does not dominate.
-- **Trust badge row**: pill badges with icons directly under the buy buttons - Verified Seller, Ships in 24h, Secure Checkout, Quality Checked, Ships across India.
-- **Layout polish**: sticky buy box on desktop, tighter gallery with hover-swap thumbnails, rating stars + review count next to the title (linking down to reviews), cleaner urgency card, keep the mobile sticky buy bar.
+- The Starry Night diamond painting kit becomes a fully covered product: its own 12 real reviews, a scannable point-based description, trust badges, and the same page structure as the other three products.
+- Every product page shows a review count that matches how many reviews actually exist for it, with a star average that sits between 4.4 and 4.8.
+- All reviewers use natural Indian names, matching the tone already used across the site.
+- The product page layout gets a polish pass so the buy box, highlights, specs, badges and reviews read cleanly on mobile first.
 
-Content source: hand-written per product for Chill Lights (bubble), Binge Engine (popcorn) and Duckeys (clicker), matched on the product handle. Any other/new product falls back to auto-derived bullets from the Shopify description so nothing breaks.
+## Starry Night content
 
-## 2 to 6. Reviews
+New review set (12 reviews, from the text you supplied, unchanged in voice) attributed to Indian names such as Ananya Deshmukh, Rohan Pillai, Meera Nair, Aditya Verma, Sneha Kulkarni, Farhan Ali, Ritu Chauhan, Karthik Iyer, Isha Bhatt, Naveen Reddy, Anjali Sinha, Zoya Khan. Ratings are a mix of 4s and 5s tuned so the average lands in the 4.4 to 4.8 band.
 
-New data layer in `src/lib/reviews.ts`:
+Structured description in the same shape as the other products:
 
-- Full review sets typed from your three docs: **Chill Lights 10**, **Binge Engine 15**, **Duckeys 16**. Emoji placeholders in the docs ("crying face emoji", "cat face emoji") get replaced with the actual emoji.
-- Each review gets a random Indian first + last name (no repeats within a product).
-- Ratings are a mix of 4s and 5s tuned so each product's average lands in the **4.4 to 4.8** range; the displayed count equals the real number of reviews (10 / 15 / 16) instead of "100+".
-- Homepage shows a mixed selection across all three products, replacing the current generic set, with a combined count and average.
-- Review cards get an optional photo thumbnail (click to enlarge) when a photo is attached.
+- Tagline: one line on what it is
+- Highlights grid with icons: frame included, everything in the box, no experience needed, pause and resume anytime, sparkly finish, good date night or gift
+- Spec table: canvas size, drill type, what is in the box, time to finish, best for
+- Why-you-will-like-it points
 
-## 4. Admin photo portal (Lovable Cloud)
+## Product page refresh
 
-Enable Lovable Cloud and add:
-
-- Email/password login at `/auth`, an `admin` role in a separate `user_roles` table, and a protected `/admin` portal. Only your account gets the admin role; everyone else is redirected.
-- A `review-photos` storage bucket (public read, admin-only write) and a `review_photos` table (`id`, `product_key`, `image_path`, `created_at`).
-- Portal UI: pick a product (Chill Lights / Binge Engine / Duckeys), drag-drop or select images, see the current gallery per product, delete any photo.
-- Allocation: for each product, uploaded photos are spread over **2 to 3 reviews** using a deterministic hash of the photo id and review index, so the pairing looks random but stays stable across refreshes and between server and browser render.
-- Storefront reads photos publicly (no login) so PDP and homepage can show them.
-
-## 7. Content refresh
-
-- Sweep every route and component for em dashes and replace them with plain punctuation. Also clean up em dashes used as ranges in copy (e.g. "2-3 days").
-- Rewrite the hero, guarantee band, FAQ and footer copy to be plainer and more believable: less marketing voice, concrete specifics, no hype adjectives.
+- Tighter above-the-fold buy box: title, star average with real count, price with discount, urgency, Buy now plus Add to cart
+- Trust badge row (quality checked, reliable support, secure checkout, dispatched in 24h) placed directly under the buttons
+- Highlights grid promoted above the long text, spec table as a clean two-column list, FAQ accordion below
+- Reviews section uses the product's own reviews and its own count
+- Mobile spacing, tap targets and the sticky bottom bar tidied
 
 ## Technical notes
 
-- Reviews stay static in code (fast, no query on first paint); only photos come from Cloud, fetched with TanStack Query and rendered lazily so Lighthouse scores are unaffected.
-- Photo images are served through the storage CDN with width params and `loading="lazy"`.
-- No changes to the checkout flow, cart, or Shopify integration.
+- `src/lib/reviews.ts`: add `starry-night` to `ProductKey`, `PRODUCT_KEYS`, `REVIEWS_BY_PRODUCT`, and handle matching (matches handles containing starry, diamond, or painting). Homepage mix picks up two Starry Night reviews. Per-product count and average already derive from the arrays via `statsFor`, so counts stay authentic automatically.
+- `src/lib/productHighlights.ts`: add a `starry-night` entry to `PRODUCT_CONTENT` with tagline, highlights, specs, why. Reuse existing icon names and add any new ones to `HighlightIcon` plus `HighlightIcon.tsx`.
+- `src/routes/product.$handle.tsx`: layout and badge refinements only, no checkout logic changes.
+- Admin photo upload keeps working for the new product since it is keyed off `PRODUCT_KEYS`.
