@@ -19,6 +19,11 @@ export type HighlightIcon =
   | "shield"
   | "gift"
   | "brain"
+  | "frame"
+  | "gem"
+  | "heart"
+  | "pause"
+  | "palette"
   | "check";
 
 export interface Highlight {
@@ -78,6 +83,29 @@ export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
       "No burnt microwave bag smell in the whole flat.",
       "Cheaper per bowl than pre-packed microwave popcorn.",
       "Nothing oily to wash up afterwards.",
+    ],
+  },
+  "starry-night": {
+    tagline: "Van Gogh's Starry Night as a sparkling diamond mosaic. Frame included, no art skills needed.",
+    highlights: [
+      { icon: "frame", label: "Frame included, hang it the same night" },
+      { icon: "package", label: "Everything in the box, nothing extra to buy" },
+      { icon: "brain", label: "No experience needed, just match and place" },
+      { icon: "pause", label: "Pause anytime, pick it back up later" },
+      { icon: "gem", label: "Faceted gems that actually catch the light" },
+      { icon: "heart", label: "Date night plan or an easy gift" },
+    ],
+    specs: [
+      { label: "Canvas", value: "Pre-printed, numbered adhesive canvas" },
+      { label: "Drills", value: "Round faceted resin gems, colour coded" },
+      { label: "In the box", value: "Canvas, gems, tray, applicator pen, wax, frame" },
+      { label: "Time", value: "Around 3 to 5 hours, split it however you like" },
+      { label: "Best for", value: "Date nights, wall decor, gifting, screen breaks" },
+    ],
+    why: [
+      "Finishes in an evening, so it does not turn into an unfinished project.",
+      "Comes out looking framed and shop-bought, not homemade.",
+      "Quiet, repetitive and genuinely calming after a long day.",
     ],
   },
   duckeys: {

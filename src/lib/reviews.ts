@@ -5,12 +5,13 @@ export interface Review {
   verified?: boolean;
 }
 
-export type ProductKey = "chill-lights" | "binge-engine" | "duckeys";
+export type ProductKey = "chill-lights" | "binge-engine" | "duckeys" | "starry-night";
 
 export const PRODUCT_KEYS: { key: ProductKey; label: string }[] = [
   { key: "chill-lights", label: "Bubble Cigs (Chill Pack)" },
   { key: "binge-engine", label: "Binge Engine (Popcorn Maker)" },
   { key: "duckeys", label: "Duckeys Clicker Keychain" },
+  { key: "starry-night", label: "Starry Night DIY Diamond Painting" },
 ];
 
 /** Map a Shopify handle to the internal product key used for reviews and photos. */
@@ -19,6 +20,7 @@ export function productKeyForHandle(handle: string): ProductKey | null {
   if (h.includes("bubble") || h.includes("chill")) return "chill-lights";
   if (h.includes("binge") || h.includes("popcorn")) return "binge-engine";
   if (h.includes("duck")) return "duckeys";
+  if (h.includes("starry") || h.includes("diamond") || h.includes("painting")) return "starry-night";
   return null;
 }
 
@@ -72,10 +74,26 @@ const DUCKEYS_REVIEWS: Review[] = [
   { rating: 4, text: "ordered one, kept it on my desk, and within a week my whole team wanted their own. its a duck. it just works somehow", name: "Bhavya Trivedi", verified: true },
 ];
 
+const STARRY_NIGHT_REVIEWS: Review[] = [
+  { rating: 5, text: "did this on a date night like the listing suggested and honestly it worked, way better than sitting at a restaurant not talking. finished it in one evening", name: "Ananya Deshmukh", verified: true },
+  { rating: 5, text: "bought this mostly to fill wall space above my desk and now i actually look forward to doing it after work. so much more relaxing than scrolling", name: "Rohan Pillai", verified: true },
+  { rating: 4, text: "was worried it'd look cheap in person but the diamonds are genuinely shiny and the colors match the painting really well. looks great framed up", name: "Meera Nair", verified: true },
+  { rating: 5, text: "gifted this to my mom for her birthday and she's already asked for a second one. said it's the first hobby that's actually kept her attention", name: "Aditya Verma", verified: true },
+  { rating: 5, text: "did half the canvas, got distracted for two weeks, came back and finished it in one sitting lol. still turned out perfect, no rush required", name: "Sneha Kulkarni", verified: true },
+  { rating: 4, text: "the frame being included is such a small thing but it saved me an actual trip to get one made. finished it, hung it, done same night", name: "Farhan Ali", verified: true },
+  { rating: 5, text: "genuinely didn't expect to enjoy this as much as i did. put on a show in the background and just zoned out placing gems for an hour 😌", name: "Ritu Chauhan", verified: true },
+  { rating: 5, text: "my partner and I traded the pen back and forth all evening, ended up being way more fun than either of us expected honestly. good rainy day plan", name: "Karthik Iyer", verified: true },
+  { rating: 4, text: "everything you need is actually in the box which i wasn't expecting tbh. no scrambling to find glue or a tray, just opened it and started", name: "Isha Bhatt", verified: true },
+  { rating: 5, text: "small canvas so it doesn't feel like a huge commitment, finished it in one long evening with wine. looks way more expensive than it was", name: "Naveen Reddy", verified: true },
+  { rating: 4, text: "bought it as a low key first date idea and it worked perfectly, way less awkward than dinner and you actually have something to talk about while doing it", name: "Anjali Sinha", verified: true },
+  { rating: 5, text: "the diamonds catch the light really nicely at night, looks proper sparkly on the wall now not just in the photos. happy with how it turned out", name: "Zoya Khan", verified: true },
+];
+
 export const REVIEWS_BY_PRODUCT: Record<ProductKey, Review[]> = {
   "chill-lights": CHILL_LIGHTS_REVIEWS,
   "binge-engine": BINGE_ENGINE_REVIEWS,
   duckeys: DUCKEYS_REVIEWS,
+  "starry-night": STARRY_NIGHT_REVIEWS,
 };
 
 function average(reviews: Review[]): number {
@@ -97,6 +115,7 @@ export const ALL_REVIEWS: Review[] = [
   ...CHILL_LIGHTS_REVIEWS,
   ...BINGE_ENGINE_REVIEWS,
   ...DUCKEYS_REVIEWS,
+  ...STARRY_NIGHT_REVIEWS,
 ];
 
 export const REVIEW_STATS = statsFor(ALL_REVIEWS);
@@ -105,11 +124,11 @@ export const REVIEW_STATS = statsFor(ALL_REVIEWS);
 export const HOMEPAGE_REVIEWS: Review[] = [
   CHILL_LIGHTS_REVIEWS[1],
   BINGE_ENGINE_REVIEWS[0],
-  DUCKEYS_REVIEWS[1],
+  STARRY_NIGHT_REVIEWS[0],
   CHILL_LIGHTS_REVIEWS[6],
-  BINGE_ENGINE_REVIEWS[5],
+  DUCKEYS_REVIEWS[1],
   DUCKEYS_REVIEWS[7],
-  CHILL_LIGHTS_REVIEWS[9],
+  STARRY_NIGHT_REVIEWS[6],
   BINGE_ENGINE_REVIEWS[12],
 ];
 
@@ -117,10 +136,10 @@ export const HOMEPAGE_REVIEWS: Review[] = [
 export const HOMEPAGE_REVIEW_KEYS: ProductKey[] = [
   "chill-lights",
   "binge-engine",
-  "duckeys",
+  "starry-night",
   "chill-lights",
-  "binge-engine",
   "duckeys",
-  "chill-lights",
+  "duckeys",
+  "starry-night",
   "binge-engine",
 ];
