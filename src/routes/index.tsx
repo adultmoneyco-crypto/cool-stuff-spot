@@ -57,7 +57,6 @@ function Home() {
         <Suspense fallback={<HeroFallback />}>
           <Hero />
         </Suspense>
-        <TrustStrip />
         <Suspense fallback={<ProductsLoading />}>
           <Products />
         </Suspense>
