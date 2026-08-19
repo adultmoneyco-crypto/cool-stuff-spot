@@ -7,8 +7,33 @@ const NAV = [
   { href: "#about", label: "About" },
 ];
 
+const MARQUEE_ITEMS = [
+  "✓ FREE SHIPPING",
+  "✓ VERIFIED SELLER",
+  "✓ DISPATCHED IN 24H",
+  "✓ QUALITY CHECKED",
+  "✓ SECURE CHECKOUT",
+];
+
+function MarqueeBar() {
+  const sequence = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+  return (
+    <div className="w-full overflow-hidden border-b border-border bg-primary text-primary-foreground">
+      <div className="marquee-track py-1.5 font-mono text-[12px] font-bold tracking-[0.5px]">
+        {sequence.map((item, i) => (
+          <span key={i} className="mx-5 inline-block">
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SiteHeader() {
   return (
+    <>
+    <MarqueeBar />
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur-sm">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center shrink-0">
@@ -28,5 +53,6 @@ export function SiteHeader() {
         <CartDrawer />
       </div>
     </header>
+    </>
   );
 }

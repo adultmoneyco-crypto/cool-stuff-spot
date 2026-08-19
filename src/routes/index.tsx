@@ -57,7 +57,6 @@ function Home() {
         <Suspense fallback={<HeroFallback />}>
           <Hero />
         </Suspense>
-        <TrustStrip />
         <Suspense fallback={<ProductsLoading />}>
           <Products />
         </Suspense>
@@ -195,18 +194,6 @@ function Hero() {
   );
 }
 
-function TrustStrip() {
-  return (
-    <section className="border-y border-border bg-secondary">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 py-3.5 flex flex-wrap justify-center gap-x-10 gap-y-2 font-mono text-[13px] font-bold tracking-[0.5px]">
-        <span>✓ VERIFIED SELLER</span>
-        <span>✓ DISPATCHED IN 24H</span>
-        <span>✓ QUALITY CHECKED</span>
-        <span>✓ SECURE CHECKOUT</span>
-      </div>
-    </section>
-  );
-}
 
 function ProductsLoading() {
   return (
