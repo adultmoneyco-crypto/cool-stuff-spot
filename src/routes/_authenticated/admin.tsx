@@ -36,11 +36,13 @@ function AdminPage() {
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return setIsAdmin(false);
-      const { data: ok } = await supabase.rpc("has_role", {
-        _user_id: data.user.id,
-        _role: "admin",
-      });
-      setIsAdmin(Boolean(ok));
+      const { data: roleRow } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      setIsAdmin(Boolean(roleRow));
     });
   }, []);
 
