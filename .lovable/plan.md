@@ -3,7 +3,7 @@
 ## What changes
 
 1. **New marquee bar above the navbar** — Add a thin announcement bar at the very top of the page (above `SiteHeader`) that scrolls horizontally (marquee) through the trust items plus a new **FREE SHIPPING** entry.
-   - Items: `✓ VERIFIED SELLER`, `✓ DISPATCHED IN 24H`, `✓ QUALITY CHECKED`, `✓ SECURE CHECKOUT`, `✓ FREE SHIPPING`
+   - Items: `✓ FREE SHIPPING`, `✓ VERIFIED SELLER`, `✓ DISPATCHED IN 24H`, `✓ QUALITY CHECKED`, `✓ SECURE CHECKOUT`
    - Implemented as a CSS keyframe marquee (`@keyframes marquee` translateX) in `src/styles.css`, content duplicated for seamless loop. Prefers-reduced-motion safe (pause animation).
    - Bar is sticky alongside the header (single sticky container: marquee + nav) so it stays visible, OR scrolls away — I'll make it **non-sticky** (scrolls away) so the nav remains the sticky element, matching common e-commerce announcement bars. (If you'd prefer it pinned, say so.)
 
