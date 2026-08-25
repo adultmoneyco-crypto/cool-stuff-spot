@@ -31,6 +31,16 @@ export function microBrickKeyForHandle(handle: string): MicroBrickKey | null {
 /** Fixed price block used across the whole Micro Bricks collection. */
 export const MICRO_BRICK_PRICE = { price: 549, compareAt: 799, savePct: 31 };
 
+/**
+ * Bundle discount tiers for the DIY Bricks collection.
+ * Display only. The real discount is applied by the Kite rule at Shopify
+ * checkout, so update these numbers whenever the Kite rule changes.
+ */
+export const DIY_BRICK_TIERS: ReadonlyArray<{ qty: number; pct: number }> = [
+  { qty: 2, pct: 10 },
+  { qty: 3, pct: 15 },
+];
+
 export const MICRO_BRICK_CONTENT: Record<MicroBrickKey, ProductContent> = {
   "mb-spiderman": {
     tagline: "185 to 275 micro bricks. Stands 8 to 10.5 cm. About 90 minutes with your phone face down.",
