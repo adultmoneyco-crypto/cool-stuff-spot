@@ -106,6 +106,7 @@ const STARRY_NIGHT_REVIEWS: Review[] = [
 ];
 
 export const REVIEWS_BY_PRODUCT: Record<ProductKey, Review[]> = {
+  ...MICRO_BRICK_REVIEWS,
   "chill-lights": CHILL_LIGHTS_REVIEWS,
   "binge-engine": BINGE_ENGINE_REVIEWS,
   duckeys: DUCKEYS_REVIEWS,
