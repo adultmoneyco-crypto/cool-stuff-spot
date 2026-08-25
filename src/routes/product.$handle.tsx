@@ -213,17 +213,18 @@ function ProductDetail() {
             BESTSELLER
           </span>
           <h1 className="mt-3 text-3xl sm:text-4xl font-bold -tracking-[0.5px] leading-tight">{product.title}</h1>
+          {content && (
+            <p className="mt-2 text-[15.5px] leading-relaxed text-muted-foreground">{content.tagline}</p>
+          )}
           {reviews.length > 0 && (
-            <a href="#reviews" className="mt-2 inline-flex items-center gap-2 hover:opacity-80">
+            <a href="#reviews" className="mt-2.5 inline-flex items-center gap-2 hover:opacity-80">
               <Stars rating={reviewStats.average} />
               <span className="font-mono text-[13px] font-bold">
                 {reviewStats.average} · {reviewStats.count} reviews
               </span>
             </a>
           )}
-          {content && (
-            <p className="mt-3 text-[15.5px] leading-relaxed text-muted-foreground">{content.tagline}</p>
-          )}
+
 
           <div className="mt-5 flex items-end gap-3 flex-wrap">
             <span className="font-mono text-4xl sm:text-5xl font-bold text-primary-deep leading-none">{formatINR(priceNum)}</span>
