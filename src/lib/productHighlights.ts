@@ -1,4 +1,5 @@
 import type { ProductKey } from "@/lib/reviews";
+import { MICRO_BRICK_CONTENT } from "@/lib/microBricks";
 
 export type HighlightIcon =
   | "ban"
@@ -24,6 +25,15 @@ export type HighlightIcon =
   | "heart"
   | "pause"
   | "palette"
+  | "ruler"
+  | "blocks"
+  | "bookopen"
+  | "monitor"
+  | "grid"
+  | "eye"
+  | "zap"
+  | "hand"
+  | "glasses"
   | "check";
 
 export interface Highlight {
@@ -36,9 +46,15 @@ export interface ProductContent {
   highlights: Highlight[];
   specs: { label: string; value: string }[];
   why: string[];
+  /** Paragraphs shown inside the collapsed "Read full description" tab. */
+  longDescription?: string[];
+  /** Overrides the rotating discount with a fixed price block. */
+  fixedPrice?: { price: number; compareAt: number; savePct: number };
 }
 
 export const PRODUCT_CONTENT: Record<ProductKey, ProductContent> = {
+  ...MICRO_BRICK_CONTENT,
+
   "chill-lights": {
     tagline: "The ritual, minus the residue. Zero nicotine, zero tobacco, zero smoke.",
     highlights: [
