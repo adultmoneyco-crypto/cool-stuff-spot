@@ -5,6 +5,7 @@ import { PRODUCTS_QUERY, storefrontApiRequest, type ShopifyProduct } from "@/lib
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
 import { DiyBricksBanner, filterDiyBricks } from "@/components/DiyBricksGrid";
+import { DiyBrickDiscountTracker } from "@/components/DiyBrickDiscountTracker";
 import { useCartSync } from "@/hooks/useCartSync";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
 
