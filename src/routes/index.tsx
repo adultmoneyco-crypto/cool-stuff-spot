@@ -11,6 +11,7 @@ import logoAsset from "@/assets/logo-mark.png.asset.json";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { MessagesSquare, Truck, ShieldCheck } from "lucide-react";
+import { DiyBricksSection } from "@/components/DiyBricksGrid";
 
 const productsQueryOptions = queryOptions({
   queryKey: ["products"],
@@ -56,6 +57,9 @@ function Home() {
       <main className="flex-1">
         <Suspense fallback={<HeroFallback />}>
           <Hero />
+        </Suspense>
+        <Suspense fallback={<ProductsLoading />}>
+          <DiyBricks />
         </Suspense>
         <Suspense fallback={<ProductsLoading />}>
           <Products />
