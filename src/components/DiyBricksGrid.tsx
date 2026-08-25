@@ -31,29 +31,29 @@ export function DiyBricksBanner({ priority = false }: { priority?: boolean }) {
 }
 
 export function DiyBricksSection({ products }: { products: ShopifyProduct[] }) {
-  const items = filterDiyBricks(products);
+  const items = filterDiyBricks(products).slice(0, 4);
   if (items.length === 0) return null;
   return (
     <section id="diy-bricks" className="mx-auto max-w-6xl px-5 sm:px-6 pt-14">
-      <DiyBricksBanner />
-      <div className="mt-6 flex items-end justify-between gap-4 flex-wrap">
+      <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-[30px] font-bold -tracking-[0.5px]">DIY Bricks</h2>
           <p className="text-[15px] text-muted-foreground mt-2 max-w-[560px]">
             Eight micro brick builds, each one an evening long project that ends up on your desk. All ₹549.
           </p>
         </div>
-        <Link
-          to="/diy-bricks"
-          className="font-bold text-[15px] bg-background border border-border rounded-xl px-5 py-3 shadow-hard-sm hover:bg-muted"
-        >
-          See the full collection
-        </Link>
       </div>
       <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
         {items.map((p) => (
           <ProductCard key={p.node.id} product={p} />
         ))}
+        <Link
+          to="/diy-bricks"
+          className="group min-h-[280px] border border-border rounded-2xl bg-primary text-primary-foreground shadow-hard flex flex-col items-center justify-center gap-3 p-6 text-center hover:brightness-95"
+        >
+          <span className="text-[28px] font-bold leading-tight">View all</span>
+          <span className="font-mono text-[13px] font-bold">8 DIY BRICKS →</span>
+        </Link>
       </div>
     </section>
   );
