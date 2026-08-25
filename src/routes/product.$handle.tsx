@@ -243,6 +243,8 @@ function ProductDetail() {
             </div>
           )}
 
+          {microBrickKeyForHandle(handle) && <DiyBrickDiscountTracker className="mt-4" />}
+
           <div className="mt-6 space-y-2.5">
             <button
               onClick={onBuyNow}
