@@ -346,14 +346,22 @@ function ProductDetail() {
             </div>
           )}
 
-          {product.description && (
+          {(content?.longDescription?.length || product.description) && (
             <Accordion type="single" collapsible className="mt-4">
               <AccordionItem value="desc" className="border border-border rounded-xl bg-background px-4">
                 <AccordionTrigger className="text-left font-bold hover:no-underline">
                   Read full description
                 </AccordionTrigger>
                 <AccordionContent className="text-muted-foreground text-[14.5px] whitespace-pre-line leading-relaxed">
-                  {product.description}
+                  {content?.longDescription?.length ? (
+                    <div className="space-y-3">
+                      {content.longDescription.map((p) => (
+                        <p key={p.slice(0, 40)}>{p}</p>
+                      ))}
+                    </div>
+                  ) : (
+                    product.description
+                  )}
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
