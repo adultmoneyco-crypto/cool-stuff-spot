@@ -6,6 +6,7 @@ import type { ShopifyProduct } from "@/lib/shopify";
 import { shopifyImg, shopifySrcSet } from "@/lib/shopify";
 import { categoryFor } from "@/lib/productEmoji";
 import { formatINR } from "@/lib/price";
+import { microBrickKeyForHandle, MICRO_BRICK_CONTENT } from "@/lib/microBricks";
 
 export function ProductCard({ product }: { product: ShopifyProduct }) {
   const addItem = useCartStore((s) => s.addItem);
@@ -14,6 +15,8 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
   const variant = n.variants.edges[0]?.node;
   const price = n.priceRange.minVariantPrice;
   const image = n.images.edges[0]?.node;
+  const microBrickKey = microBrickKeyForHandle(n.handle);
+  const description = microBrickKey ? MICRO_BRICK_CONTENT[microBrickKey].tagline : n.description;
   const tag = categoryFor(
     n.title,
     (n as { productType?: string }).productType,
@@ -83,9 +86,9 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
             {formatINR(price.amount)}
           </div>
         </div>
-        {n.description && (
+        {description && (
           <p className="text-[13.5px] leading-snug text-muted-foreground line-clamp-2 flex-1">
-            {n.description}
+            {description}
           </p>
         )}
         <div className="grid grid-cols-[1fr_auto] gap-2 mt-1">

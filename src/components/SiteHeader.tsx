@@ -4,7 +4,6 @@ import logoAsset from "@/assets/logo-mark.png.asset.json";
 
 const NAV = [
   { href: "#shop", label: "Shop" },
-  { href: "#about", label: "About" },
 ];
 
 const MARQUEE_ITEMS = [
@@ -44,14 +43,15 @@ export function SiteHeader() {
           />
         </Link>
         <nav className="hidden sm:flex items-center gap-8 text-[15px] font-semibold">
-          <Link to="/diy-bricks" className="hover:text-primary-deep transition-colors">
-            DIY Bricks
-          </Link>
           {NAV.map((n) => (
             <a key={n.href} href={n.href} className="hover:text-primary-deep transition-colors">
               {n.label}
             </a>
           ))}
+          <Link to="/diy-bricks" className="hover:text-primary-deep transition-colors">
+            DIY Bricks
+          </Link>
+          <a href="#about" className="hover:text-primary-deep transition-colors">About</a>
         </nav>
         <CartDrawer />
       </div>
