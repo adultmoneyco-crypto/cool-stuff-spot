@@ -222,16 +222,6 @@ function ProductDetail() {
             )}
           </div>
 
-          {/* Countdown + urgency */}
-          <div className="mt-5 border border-border rounded-xl p-3.5 bg-background">
-            <div className="flex items-center justify-between gap-3 text-[13px] font-mono">
-              <span className="font-bold">⏳ Deal ends in {countdown}</span>
-              <span className="text-destructive font-bold">Only {stock} left in stock</span>
-            </div>
-            <div className="mt-2 h-1.5 bg-secondary rounded-full overflow-hidden">
-              <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
 
           {variants.length > 1 && (
             <div className="mt-5">
