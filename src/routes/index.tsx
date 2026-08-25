@@ -211,6 +211,11 @@ function ProductsLoading() {
   );
 }
 
+function DiyBricks() {
+  const { data: products } = useSuspenseQuery(productsQueryOptions);
+  return <DiyBricksSection products={products} />;
+}
+
 function Products() {
   const { data: products } = useSuspenseQuery(productsQueryOptions);
 
