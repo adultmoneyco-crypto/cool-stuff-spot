@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useRouter, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { ArrowLeft, Loader2, Plus, Zap } from "lucide-react";
 import { PRODUCT_BY_HANDLE_QUERY, createShopifyCart, storefrontApiRequest, shopifyImg, shopifySrcSet } from "@/lib/shopify";
-import { stockLeft, discountPct } from "@/lib/urgency";
+import { discountPct } from "@/lib/urgency";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -93,20 +93,6 @@ function ProductPage() {
   );
 }
 
-function useCountdown(hours = 8) {
-  const [endsAt] = useState(() => Date.now() + hours * 60 * 60 * 1000);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const diff = Math.max(0, endsAt - now);
-  const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
-  const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
-  const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-  const pct = Math.max(0, Math.min(100, (diff / (hours * 3600000)) * 100));
-  return { label: `${h}:${m}:${s}`, pct };
-}
 
 function ProductDetail() {
   const { handle } = Route.useParams();
@@ -130,8 +116,6 @@ function ProductDetail() {
     () => fixedPrice?.compareAt ?? Math.round(priceNum / (1 - savePct / 100) / 10) * 10,
     [fixedPrice, priceNum, savePct],
   );
-  const stock = useMemo(() => stockLeft(product.id), [product.id]);
-  const { label: countdown, pct } = useCountdown(8);
   const reviews = useMemo(() => getReviewsForHandle(handle), [handle]);
   const reviewStats = useMemo(() => statsFor(reviews.length ? reviews : [{ rating: 5, text: "", name: "" }]), [reviews]);
   const highlights = useMemo(
@@ -238,16 +222,6 @@ function ProductDetail() {
             )}
           </div>
 
-          {/* Countdown + urgency */}
-          <div className="mt-5 border border-border rounded-xl p-3.5 bg-background">
-            <div className="flex items-center justify-between gap-3 text-[13px] font-mono">
-              <span className="font-bold">⏳ Deal ends in {countdown}</span>
-              <span className="text-destructive font-bold">Only {stock} left in stock</span>
-            </div>
-            <div className="mt-2 h-1.5 bg-secondary rounded-full overflow-hidden">
-              <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
 
           {variants.length > 1 && (
             <div className="mt-5">
@@ -268,6 +242,8 @@ function ProductDetail() {
               </div>
             </div>
           )}
+
+          {microBrickKeyForHandle(handle) && <DiyBrickDiscountTracker className="mt-4" />}
 
           <div className="mt-6 space-y-2.5">
             <button
@@ -296,8 +272,6 @@ function ProductDetail() {
               </span>
             ))}
           </div>
-
-          {microBrickKeyForHandle(handle) && <DiyBrickDiscountTracker className="mt-4" />}
 
           {highlights.length > 0 && (
             <div className="mt-7">

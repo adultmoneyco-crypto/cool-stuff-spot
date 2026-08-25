@@ -50,11 +50,11 @@ function DiyBricksPage() {
           <h1 className="mt-7 text-[clamp(32px,5vw,52px)] font-bold leading-[1.05] -tracking-[1px]">
             DIY <span className="text-primary-deep">Bricks</span>
           </h1>
+          <DiyBrickDiscountTracker className="mt-6 max-w-[520px]" />
           <p className="mt-4 max-w-[620px] text-[16px] leading-relaxed text-muted-foreground">
             Eight micro brick kits, 6 to 11 cm tall when built, roughly 200 to 400 bricks each. One evening,
             one instruction sheet, and something on your desk at the end of it. All ₹549.
           </p>
-          <DiyBrickDiscountTracker className="mt-6 max-w-[520px]" />
           <Suspense fallback={<GridSkeleton />}>
             <Grid />
           </Suspense>
