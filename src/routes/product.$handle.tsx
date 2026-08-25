@@ -93,20 +93,6 @@ function ProductPage() {
   );
 }
 
-function useCountdown(hours = 8) {
-  const [endsAt] = useState(() => Date.now() + hours * 60 * 60 * 1000);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const diff = Math.max(0, endsAt - now);
-  const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
-  const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
-  const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-  const pct = Math.max(0, Math.min(100, (diff / (hours * 3600000)) * 100));
-  return { label: `${h}:${m}:${s}`, pct };
-}
 
 function ProductDetail() {
   const { handle } = Route.useParams();
