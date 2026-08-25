@@ -1,3 +1,10 @@
+import {
+  MICRO_BRICK_KEYS,
+  MICRO_BRICK_REVIEWS,
+  microBrickKeyForHandle,
+  type MicroBrickKey,
+} from "@/lib/microBricks";
+
 export interface Review {
   rating: number;
   text: string;
@@ -5,17 +12,25 @@ export interface Review {
   verified?: boolean;
 }
 
-export type ProductKey = "chill-lights" | "binge-engine" | "duckeys" | "starry-night";
+export type ProductKey =
+  | "chill-lights"
+  | "binge-engine"
+  | "duckeys"
+  | "starry-night"
+  | MicroBrickKey;
 
 export const PRODUCT_KEYS: { key: ProductKey; label: string }[] = [
   { key: "chill-lights", label: "Bubble Cigs (Chill Pack)" },
   { key: "binge-engine", label: "Binge Engine (Popcorn Maker)" },
   { key: "duckeys", label: "Duckeys Clicker Keychain" },
   { key: "starry-night", label: "Starry Night DIY Diamond Painting" },
+  ...MICRO_BRICK_KEYS.map((k) => ({ key: k.key as ProductKey, label: k.label })),
 ];
 
 /** Map a Shopify handle to the internal product key used for reviews and photos. */
 export function productKeyForHandle(handle: string): ProductKey | null {
+  const micro = microBrickKeyForHandle(handle);
+  if (micro) return micro;
   const h = handle.toLowerCase();
   if (h.includes("bubble") || h.includes("chill")) return "chill-lights";
   if (h.includes("binge") || h.includes("popcorn")) return "binge-engine";
@@ -23,6 +38,7 @@ export function productKeyForHandle(handle: string): ProductKey | null {
   if (h.includes("starry") || h.includes("diamond") || h.includes("painting")) return "starry-night";
   return null;
 }
+
 
 const CHILL_LIGHTS_REVIEWS: Review[] = [
   { rating: 5, text: "bought this as a joke for my brother and ended up keeping it for myself lol. blowing bubbles at my desk somehow fixes my whole mood", name: "Ishaan Kapoor", verified: true },
@@ -90,6 +106,7 @@ const STARRY_NIGHT_REVIEWS: Review[] = [
 ];
 
 export const REVIEWS_BY_PRODUCT: Record<ProductKey, Review[]> = {
+  ...MICRO_BRICK_REVIEWS,
   "chill-lights": CHILL_LIGHTS_REVIEWS,
   "binge-engine": BINGE_ENGINE_REVIEWS,
   duckeys: DUCKEYS_REVIEWS,

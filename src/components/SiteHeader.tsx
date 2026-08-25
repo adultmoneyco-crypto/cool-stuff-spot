@@ -44,6 +44,9 @@ export function SiteHeader() {
           />
         </Link>
         <nav className="hidden sm:flex items-center gap-8 text-[15px] font-semibold">
+          <Link to="/diy-bricks" className="hover:text-primary-deep transition-colors">
+            DIY Bricks
+          </Link>
           {NAV.map((n) => (
             <a key={n.href} href={n.href} className="hover:text-primary-deep transition-colors">
               {n.label}

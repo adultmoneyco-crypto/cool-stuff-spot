@@ -118,18 +118,20 @@ function ProductDetail() {
   const [variantIndex, setVariantIndex] = useState(0);
   const [activeImg, setActiveImg] = useState(0);
   const variant = variants[variantIndex]?.node;
-  const priceNum = parseFloat(variant?.price.amount ?? product.priceRange.minVariantPrice.amount);
-  const savePct = useMemo(() => discountPct(product.id), [product.id]);
+  const productKey = productKeyForHandle(handle);
+  const content = productKey ? PRODUCT_CONTENT[productKey] : null;
+  const fixedPrice = content?.fixedPrice;
+  const priceNum = fixedPrice?.price ?? parseFloat(variant?.price.amount ?? product.priceRange.minVariantPrice.amount);
+  const rotatingSave = useMemo(() => discountPct(product.id), [product.id]);
+  const savePct = fixedPrice?.savePct ?? rotatingSave;
   const compareAt = useMemo(
-    () => Math.round(priceNum / (1 - savePct / 100) / 10) * 10,
-    [priceNum, savePct],
+    () => fixedPrice?.compareAt ?? Math.round(priceNum / (1 - savePct / 100) / 10) * 10,
+    [fixedPrice, priceNum, savePct],
   );
   const stock = useMemo(() => stockLeft(product.id), [product.id]);
   const { label: countdown, pct } = useCountdown(8);
   const reviews = useMemo(() => getReviewsForHandle(handle), [handle]);
   const reviewStats = useMemo(() => statsFor(reviews.length ? reviews : [{ rating: 5, text: "", name: "" }]), [reviews]);
-  const productKey = productKeyForHandle(handle);
-  const content = productKey ? PRODUCT_CONTENT[productKey] : null;
   const highlights = useMemo(
     () => content?.highlights ?? autoHighlights(product.description ?? ""),
     [content, product.description],
@@ -211,17 +213,18 @@ function ProductDetail() {
             BESTSELLER
           </span>
           <h1 className="mt-3 text-3xl sm:text-4xl font-bold -tracking-[0.5px] leading-tight">{product.title}</h1>
+          {content && (
+            <p className="mt-2 text-[15.5px] leading-relaxed text-muted-foreground">{content.tagline}</p>
+          )}
           {reviews.length > 0 && (
-            <a href="#reviews" className="mt-2 inline-flex items-center gap-2 hover:opacity-80">
+            <a href="#reviews" className="mt-2.5 inline-flex items-center gap-2 hover:opacity-80">
               <Stars rating={reviewStats.average} />
               <span className="font-mono text-[13px] font-bold">
                 {reviewStats.average} · {reviewStats.count} reviews
               </span>
             </a>
           )}
-          {content && (
-            <p className="mt-3 text-[15.5px] leading-relaxed text-muted-foreground">{content.tagline}</p>
-          )}
+
 
           <div className="mt-5 flex items-end gap-3 flex-wrap">
             <span className="font-mono text-4xl sm:text-5xl font-bold text-primary-deep leading-none">{formatINR(priceNum)}</span>
@@ -334,23 +337,31 @@ function ProductDetail() {
               </h2>
               <dl className="divide-y divide-border">
                 {content.specs.map((s) => (
-                  <div key={s.label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-4 py-2.5">
-                    <dt className="text-[13px] font-mono font-bold text-muted-foreground">{s.label}</dt>
-                    <dd className="text-[14px] min-w-0">{s.value}</dd>
+                  <div key={s.label} className="grid grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[130px_minmax(0,1fr)] gap-3 px-4 py-2.5">
+                    <dt className="text-[12.5px] sm:text-[13px] font-mono font-bold text-muted-foreground break-words min-w-0">{s.label}</dt>
+                    <dd className="text-[14px] min-w-0 break-words">{s.value}</dd>
                   </div>
                 ))}
               </dl>
             </div>
           )}
 
-          {product.description && (
+          {(content?.longDescription?.length || product.description) && (
             <Accordion type="single" collapsible className="mt-4">
               <AccordionItem value="desc" className="border border-border rounded-xl bg-background px-4">
                 <AccordionTrigger className="text-left font-bold hover:no-underline">
                   Read full description
                 </AccordionTrigger>
                 <AccordionContent className="text-muted-foreground text-[14.5px] whitespace-pre-line leading-relaxed">
-                  {product.description}
+                  {content?.longDescription?.length ? (
+                    <div className="space-y-3">
+                      {content.longDescription.map((p) => (
+                        <p key={p.slice(0, 40)}>{p}</p>
+                      ))}
+                    </div>
+                  ) : (
+                    product.description
+                  )}
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
