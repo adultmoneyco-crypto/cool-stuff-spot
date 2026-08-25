@@ -3,7 +3,7 @@ import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Loader2, Plus, Zap } from "lucide-react";
 import { PRODUCT_BY_HANDLE_QUERY, createShopifyCart, storefrontApiRequest, shopifyImg, shopifySrcSet } from "@/lib/shopify";
-import { stockLeft, discountPct } from "@/lib/urgency";
+import { discountPct } from "@/lib/urgency";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
