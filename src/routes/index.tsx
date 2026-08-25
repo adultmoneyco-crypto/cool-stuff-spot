@@ -58,6 +58,7 @@ function Home() {
         <Suspense fallback={<HeroFallback />}>
           <Hero />
         </Suspense>
+        <DiyBricksPromoBanner />
         <Suspense fallback={<ProductsLoading />}>
           <DiyBricks />
         </Suspense>
