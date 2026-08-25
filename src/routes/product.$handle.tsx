@@ -273,8 +273,6 @@ function ProductDetail() {
             ))}
           </div>
 
-          {microBrickKeyForHandle(handle) && <DiyBrickDiscountTracker className="mt-4" />}
-
           {highlights.length > 0 && (
             <div className="mt-7">
               <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
