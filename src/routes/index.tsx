@@ -49,6 +49,27 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+function DiyBricksPromoBanner() {
+  return (
+    <section className="mx-auto max-w-6xl px-5 sm:px-6">
+      <Link
+        to="/diy-bricks"
+        className="group flex items-center justify-between gap-4 flex-wrap bg-primary text-primary-foreground border border-border rounded-[18px] shadow-hard-lg px-5 sm:px-7 py-4 sm:py-5 hover:brightness-95 transition"
+      >
+        <span className="font-mono text-[13px] sm:text-[15px] font-bold uppercase tracking-[0.5px] sm:tracking-[1px] leading-tight">
+          Buy More, Save More on DIY Bricks
+          <span className="block sm:inline sm:ml-2 font-normal opacity-90 normal-case tracking-normal">
+            up to 15% off, auto-applied at checkout
+          </span>
+        </span>
+        <span className="font-mono text-[12px] sm:text-[13px] font-bold whitespace-nowrap">
+          View all →
+        </span>
+      </Link>
+    </section>
+  );
+}
+
 function Home() {
   useCartSync();
   return (
