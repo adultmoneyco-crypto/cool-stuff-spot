@@ -16,6 +16,8 @@ import { PRODUCT_CONTENT, autoHighlights } from "@/lib/productHighlights";
 import { HighlightIcon } from "@/components/HighlightIcon";
 import { ReviewCard, Stars } from "@/components/ReviewsGrid";
 import { useReviewPhotos, allocatePhotos } from "@/hooks/useReviewPhotos";
+import { DiyBrickDiscountTracker } from "@/components/DiyBrickDiscountTracker";
+import { microBrickKeyForHandle } from "@/lib/microBricks";
 
 const productQueryOptions = (handle: string) =>
   queryOptions({
@@ -294,6 +296,8 @@ function ProductDetail() {
               </span>
             ))}
           </div>
+
+          {microBrickKeyForHandle(handle) && <DiyBrickDiscountTracker className="mt-4" />}
 
           {highlights.length > 0 && (
             <div className="mt-7">
