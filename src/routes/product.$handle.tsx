@@ -118,18 +118,20 @@ function ProductDetail() {
   const [variantIndex, setVariantIndex] = useState(0);
   const [activeImg, setActiveImg] = useState(0);
   const variant = variants[variantIndex]?.node;
-  const priceNum = parseFloat(variant?.price.amount ?? product.priceRange.minVariantPrice.amount);
-  const savePct = useMemo(() => discountPct(product.id), [product.id]);
+  const productKey = productKeyForHandle(handle);
+  const content = productKey ? PRODUCT_CONTENT[productKey] : null;
+  const fixedPrice = content?.fixedPrice;
+  const priceNum = fixedPrice?.price ?? parseFloat(variant?.price.amount ?? product.priceRange.minVariantPrice.amount);
+  const rotatingSave = useMemo(() => discountPct(product.id), [product.id]);
+  const savePct = fixedPrice?.savePct ?? rotatingSave;
   const compareAt = useMemo(
-    () => Math.round(priceNum / (1 - savePct / 100) / 10) * 10,
-    [priceNum, savePct],
+    () => fixedPrice?.compareAt ?? Math.round(priceNum / (1 - savePct / 100) / 10) * 10,
+    [fixedPrice, priceNum, savePct],
   );
   const stock = useMemo(() => stockLeft(product.id), [product.id]);
   const { label: countdown, pct } = useCountdown(8);
   const reviews = useMemo(() => getReviewsForHandle(handle), [handle]);
   const reviewStats = useMemo(() => statsFor(reviews.length ? reviews : [{ rating: 5, text: "", name: "" }]), [reviews]);
-  const productKey = productKeyForHandle(handle);
-  const content = productKey ? PRODUCT_CONTENT[productKey] : null;
   const highlights = useMemo(
     () => content?.highlights ?? autoHighlights(product.description ?? ""),
     [content, product.description],
