@@ -337,9 +337,9 @@ function ProductDetail() {
               </h2>
               <dl className="divide-y divide-border">
                 {content.specs.map((s) => (
-                  <div key={s.label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-4 py-2.5">
-                    <dt className="text-[13px] font-mono font-bold text-muted-foreground">{s.label}</dt>
-                    <dd className="text-[14px] min-w-0">{s.value}</dd>
+                  <div key={s.label} className="grid grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[130px_minmax(0,1fr)] gap-3 px-4 py-2.5">
+                    <dt className="text-[12.5px] sm:text-[13px] font-mono font-bold text-muted-foreground break-words min-w-0">{s.label}</dt>
+                    <dd className="text-[14px] min-w-0 break-words">{s.value}</dd>
                   </div>
                 ))}
               </dl>
