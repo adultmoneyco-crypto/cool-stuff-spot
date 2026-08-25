@@ -53,6 +53,7 @@ function DiyBricksPage() {
             Eight micro brick kits, 6 to 11 cm tall when built, roughly 200 to 400 bricks each. One evening,
             one instruction sheet, and something on your desk at the end of it. All ₹549.
           </p>
+          <DiyBrickDiscountTracker className="mt-6 max-w-[520px]" />
           <Suspense fallback={<GridSkeleton />}>
             <Grid />
           </Suspense>
