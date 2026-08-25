@@ -116,8 +116,6 @@ function ProductDetail() {
     () => fixedPrice?.compareAt ?? Math.round(priceNum / (1 - savePct / 100) / 10) * 10,
     [fixedPrice, priceNum, savePct],
   );
-  const stock = useMemo(() => stockLeft(product.id), [product.id]);
-  const { label: countdown, pct } = useCountdown(8);
   const reviews = useMemo(() => getReviewsForHandle(handle), [handle]);
   const reviewStats = useMemo(() => statsFor(reviews.length ? reviews : [{ rating: 5, text: "", name: "" }]), [reviews]);
   const highlights = useMemo(
