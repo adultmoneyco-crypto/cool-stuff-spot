@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { ArrowLeft, Loader2, Plus, Zap } from "lucide-react";
 import { PRODUCT_BY_HANDLE_QUERY, createShopifyCart, storefrontApiRequest, shopifyImg, shopifySrcSet } from "@/lib/shopify";
 import { discountPct } from "@/lib/urgency";
