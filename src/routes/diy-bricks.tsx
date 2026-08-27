@@ -5,7 +5,7 @@ import { PRODUCTS_QUERY, storefrontApiRequest, type ShopifyProduct } from "@/lib
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
 import { DiyBricksBanner, filterDiyBricks } from "@/components/DiyBricksGrid";
-import { DiyBrickDiscountTracker } from "@/components/DiyBrickDiscountTracker";
+import { OfferNote } from "@/components/FreeGiftPicker";
 import { useCartSync } from "@/hooks/useCartSync";
 import logoAsset from "@/assets/logo-mark.png.asset.json";
 
@@ -50,7 +50,7 @@ function DiyBricksPage() {
           <h1 className="mt-7 text-[clamp(32px,5vw,52px)] font-bold leading-[1.05] -tracking-[1px]">
             DIY <span className="text-primary-deep">Bricks</span>
           </h1>
-          <DiyBrickDiscountTracker className="mt-6 max-w-[520px]" />
+          <OfferNote className="mt-6" />
           <p className="mt-4 max-w-[620px] text-[16px] leading-relaxed text-muted-foreground">
             Eight micro brick kits, 6 to 11 cm tall when built, roughly 200 to 400 bricks each. One evening,
             one instruction sheet, and something on your desk at the end of it. All ₹549.

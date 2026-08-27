@@ -32,14 +32,11 @@ export function microBrickKeyForHandle(handle: string): MicroBrickKey | null {
 export const MICRO_BRICK_PRICE = { price: 549, compareAt: 799, savePct: 31 };
 
 /**
- * Bundle discount tiers for the DIY Bricks collection.
- * Display only. The real discount is applied by the Kite rule at Shopify
- * checkout, so update these numbers whenever the Kite rule changes.
+ * Free gift offer: buy this many DIY Bricks, pick one more free.
+ * Display only. The real 100% off is applied by the Kite rule at Shopify
+ * checkout, so update this number whenever the Kite rule changes.
  */
-export const DIY_BRICK_TIERS: ReadonlyArray<{ qty: number; pct: number }> = [
-  { qty: 2, pct: 10 },
-  { qty: 3, pct: 15 },
-];
+export const FREE_GIFT_THRESHOLD = 3;
 
 export const MICRO_BRICK_CONTENT: Record<MicroBrickKey, ProductContent> = {
   "mb-spiderman": {
