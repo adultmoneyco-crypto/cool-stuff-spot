@@ -57,9 +57,9 @@ function DiyBricksPromoBanner() {
         className="group flex items-center justify-between gap-4 flex-wrap bg-primary text-primary-foreground border border-border rounded-[18px] shadow-hard-lg px-5 sm:px-7 py-4 sm:py-5 hover:brightness-95 transition"
       >
         <span className="font-mono text-[13px] sm:text-[15px] font-bold uppercase tracking-[0.5px] sm:tracking-[1px] leading-tight">
-          Buy More, Save More on DIY Bricks
+          Buy 3 DIY Bricks, get 1 free
           <span className="block sm:inline sm:ml-2 font-normal opacity-90 normal-case tracking-normal">
-            up to 15% off, auto-applied at checkout
+            pick your free brick in the cart
           </span>
         </span>
         <span className="font-mono text-[12px] sm:text-[13px] font-bold whitespace-nowrap">
