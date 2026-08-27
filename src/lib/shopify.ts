@@ -230,3 +230,35 @@ export async function removeLineFromShopifyCart(cartId: string, lineId: string) 
 }
 
 export { CART_QUERY };
+const CART_LINES_ADD_GIFT_MUTATION = `
+  mutation cartLinesAddGift($cartId: ID!, $lines: [CartLineInput!]!) {
+    cartLinesAdd(cartId: $cartId, lines: $lines) {
+      cart {
+        id
+        lines(first: 100) {
+          edges { node { id attributes { key value } merchandise { ... on ProductVariant { id } } } }
+        }
+      }
+      userErrors { field message }
+    }
+  }
+`;
+
+export const FREE_GIFT_ATTRIBUTE = "_free_gift";
+
+/** Adds a free gift line. Tagged with an attribute so Shopify keeps it separate from a paid line of the same variant. */
+export async function addGiftLineToShopifyCart(cartId: string, variantId: string) {
+  const data = await storefrontApiRequest(CART_LINES_ADD_GIFT_MUTATION, {
+    cartId,
+    lines: [{ quantity: 1, merchandiseId: variantId, attributes: [{ key: FREE_GIFT_ATTRIBUTE, value: "true" }] }],
+  });
+  const errors = data?.data?.cartLinesAdd?.userErrors ?? [];
+  if (isCartNotFoundError(errors)) return { success: false, cartNotFound: true };
+  if (errors.length) { console.error(errors); return { success: false }; }
+  const lines = data?.data?.cartLinesAdd?.cart?.lines?.edges ?? [];
+  type Line = { node: { id: string; attributes: Array<{ key: string; value: string }>; merchandise: { id: string } } };
+  const giftLine = (lines as Line[]).find(
+    (l) => l.node.merchandise.id === variantId && l.node.attributes?.some((a) => a.key === FREE_GIFT_ATTRIBUTE),
+  );
+  return { success: true, lineId: giftLine?.node?.id };
+}
