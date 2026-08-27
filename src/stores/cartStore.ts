@@ -22,9 +22,15 @@ export interface CartItem {
   isGift?: boolean;
 }
 
+export interface CartCost {
+  subtotalAmount: { amount: string; currencyCode: string };
+  totalAmount: { amount: string; currencyCode: string };
+}
+
 interface CartStore {
   items: CartItem[];
   cartId: string | null;
+  cartCost: CartCost | null;
   checkoutUrl: string | null;
   isLoading: boolean;
   isSyncing: boolean;
@@ -43,6 +49,7 @@ export const useCartStore = create<CartStore>()(
     (set, get) => ({
       items: [],
       cartId: null,
+      cartCost: null,
       checkoutUrl: null,
       isLoading: false,
       isSyncing: false,
@@ -72,6 +79,7 @@ export const useCartStore = create<CartStore>()(
           console.error("addItem", e);
         } finally {
           set({ isLoading: false });
+          void get().syncCart();
         }
       },
 
@@ -87,6 +95,7 @@ export const useCartStore = create<CartStore>()(
           else if (res.cartNotFound) clearCart();
         } finally {
           set({ isLoading: false });
+          void get().syncCart();
         }
       },
 
@@ -103,6 +112,7 @@ export const useCartStore = create<CartStore>()(
           } else if (res.cartNotFound) clearCart();
         } finally {
           set({ isLoading: false });
+          void get().syncCart();
         }
       },
 
@@ -120,6 +130,7 @@ export const useCartStore = create<CartStore>()(
           console.error("addGift", e);
         } finally {
           set({ isLoading: false });
+          void get().syncCart();
         }
       },
 
@@ -139,10 +150,11 @@ export const useCartStore = create<CartStore>()(
           console.error("removeGift", e);
         } finally {
           set({ isLoading: false });
+          void get().syncCart();
         }
       },
 
-      clearCart: () => set({ items: [], cartId: null, checkoutUrl: null }),
+      clearCart: () => set({ items: [], cartId: null, cartCost: null, checkoutUrl: null }),
       getCheckoutUrl: () => get().checkoutUrl,
 
 
@@ -154,7 +166,8 @@ export const useCartStore = create<CartStore>()(
           const data = await storefrontApiRequest(CART_QUERY, { id: cartId });
           if (!data) return;
           const cart = data?.data?.cart;
-          if (!cart || cart.totalQuantity === 0) clearCart();
+          if (!cart || cart.totalQuantity === 0) { clearCart(); return; }
+          set({ cartCost: cart.cost ?? null });
         } catch (e) {
           console.error("syncCart", e);
         } finally {
