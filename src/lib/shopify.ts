@@ -128,7 +128,16 @@ export const PRODUCT_BY_HANDLE_QUERY = `
 // ===== Cart mutations =====
 
 const CART_QUERY = `
-  query cart($id: ID!) { cart(id: $id) { id totalQuantity } }
+  query cart($id: ID!) {
+    cart(id: $id) {
+      id
+      totalQuantity
+      cost {
+        subtotalAmount { amount currencyCode }
+        totalAmount { amount currencyCode }
+      }
+    }
+  }
 `;
 
 const CART_CREATE_MUTATION = `
