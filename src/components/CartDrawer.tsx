@@ -86,9 +86,10 @@ export function CartDrawer() {
               <div className="flex-shrink-0 space-y-4 pt-4 border-t bg-background">
                 <FreeGiftPicker />
                 <div className="flex justify-between items-center">
-                  <span className="text-lg font-semibold">Total</span>
-                  <span className="text-xl font-bold text-primary">{items[0]?.price.currencyCode} {totalPrice.toFixed(2)}</span>
+                  <span className="text-lg font-semibold">Subtotal</span>
+                  <span className="text-xl font-bold text-primary">{currency} {totalPrice.toFixed(2)}</span>
                 </div>
+                <p className="text-[11px] text-muted-foreground -mt-2">Offers and shipping are applied at checkout.</p>
                 <Button onClick={handleCheckout} variant="coin" className="w-full" size="lg" disabled={isLoading || isSyncing}>
                   {isLoading || isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ExternalLink className="w-4 h-4 mr-2" />Cash Out</>}
                 </Button>
