@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Gift, X, Loader2 } from "lucide-react";
+import { Gift, Loader2 } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
 import { FREE_GIFT_THRESHOLD, MICRO_BRICK_HANDLES } from "@/lib/microBricks";
 import { PRODUCTS_QUERY, storefrontApiRequest, shopifyImg, type ShopifyProduct } from "@/lib/shopify";
@@ -193,7 +193,7 @@ function GiftGrid({
   onSelect: SelectFn;
   currentVariantId: string;
 }) {
-  const [open, setOpen] = useToggle();
+  const [open, setOpen] = useState(false);
   const { data: products = [] } = useQuery({ ...giftProductsQuery, enabled: open });
 
   return (
@@ -205,24 +205,7 @@ function GiftGrid({
       >
         {open ? "Close" : title}
       </button>
-      {open && (
-        <>
-          <GiftOptions products={products} onSelect={onSelect} currentVariantId={currentVariantId} />
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Close picker"
-            className="sr-only"
-          >
-            <X className="w-3 h-3" />
-          </button>
-        </>
-      )}
+      {open && <GiftOptions products={products} onSelect={onSelect} currentVariantId={currentVariantId} />}
     </div>
   );
-}
-
-import { useState } from "react";
-function useToggle() {
-  return useState(false);
 }
