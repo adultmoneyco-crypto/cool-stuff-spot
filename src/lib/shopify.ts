@@ -244,13 +244,20 @@ const CART_LINES_ADD_GIFT_MUTATION = `
   }
 `;
 
-export const FREE_GIFT_ATTRIBUTE = "_free_gift";
+/** Kite-required attributes that mark a line as the customer's selected free gift. */
+export const FREE_GIFT_ATTRIBUTES = [
+  { key: "_free_product", value: "true" },
+  { key: "_rule_id", value: "free_gift_tier_0" },
+  { key: "_kite_promo_name", value: "Buy 3 Get 1 Free!" },
+];
 
-/** Adds a free gift line. Tagged with an attribute so Shopify keeps it separate from a paid line of the same variant. */
+/** Adds a free gift line. Tagged with Kite-required attributes so Shopify's discount
+ *  function recognizes it and applies 100% off at checkout. Kept separate from a
+ *  paid line of the same variant by the `_free_product` attribute. */
 export async function addGiftLineToShopifyCart(cartId: string, variantId: string) {
   const data = await storefrontApiRequest(CART_LINES_ADD_GIFT_MUTATION, {
     cartId,
-    lines: [{ quantity: 1, merchandiseId: variantId, attributes: [{ key: FREE_GIFT_ATTRIBUTE, value: "true" }] }],
+    lines: [{ quantity: 1, merchandiseId: variantId, attributes: FREE_GIFT_ATTRIBUTES }],
   });
   const errors = data?.data?.cartLinesAdd?.userErrors ?? [];
   if (isCartNotFoundError(errors)) return { success: false, cartNotFound: true };
@@ -258,7 +265,7 @@ export async function addGiftLineToShopifyCart(cartId: string, variantId: string
   const lines = data?.data?.cartLinesAdd?.cart?.lines?.edges ?? [];
   type Line = { node: { id: string; attributes: Array<{ key: string; value: string }>; merchandise: { id: string } } };
   const giftLine = (lines as Line[]).find(
-    (l) => l.node.merchandise.id === variantId && l.node.attributes?.some((a) => a.key === FREE_GIFT_ATTRIBUTE),
+    (l) => l.node.merchandise.id === variantId && l.node.attributes?.some((a) => a.key === "_free_product"),
   );
   return { success: true, lineId: giftLine?.node?.id };
 }
