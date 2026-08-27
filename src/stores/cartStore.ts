@@ -4,6 +4,7 @@ import {
   CART_QUERY,
   createShopifyCart,
   addLineToShopifyCart,
+  addGiftLineToShopifyCart,
   updateShopifyCartLine,
   removeLineFromShopifyCart,
   storefrontApiRequest,
@@ -18,6 +19,7 @@ export interface CartItem {
   price: { amount: string; currencyCode: string };
   quantity: number;
   selectedOptions: Array<{ name: string; value: string }>;
+  isGift?: boolean;
 }
 
 interface CartStore {
@@ -29,6 +31,8 @@ interface CartStore {
   addItem: (item: Omit<CartItem, "lineId">) => Promise<void>;
   updateQuantity: (variantId: string, quantity: number) => Promise<void>;
   removeItem: (variantId: string) => Promise<void>;
+  addGift: (item: Omit<CartItem, "lineId" | "isGift" | "quantity">) => Promise<void>;
+  removeGift: () => Promise<void>;
   clearCart: () => void;
   syncCart: () => Promise<void>;
   getCheckoutUrl: () => string | null;
