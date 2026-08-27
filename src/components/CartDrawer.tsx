@@ -7,10 +7,13 @@ import { FreeGiftPicker } from "@/components/FreeGiftPicker";
 
 export function CartDrawer() {
   const [open, setOpen] = useState(false);
-  const { items, isLoading, isSyncing, updateQuantity, removeItem, getCheckoutUrl, syncCart } = useCartStore();
+  const { items, cartCost, isLoading, isSyncing, updateQuantity, removeItem, getCheckoutUrl, syncCart } = useCartStore();
   const paidItems = items.filter((i) => !i.isGift);
   const totalItems = items.reduce((s, i) => s + i.quantity, 0);
-  const totalPrice = paidItems.reduce((s, i) => s + parseFloat(i.price.amount) * i.quantity, 0);
+  const localTotal = paidItems.reduce((s, i) => s + parseFloat(i.price.amount) * i.quantity, 0);
+  // Shopify is the source of truth for the total; the local sum is only a first-paint fallback.
+  const totalPrice = cartCost ? parseFloat(cartCost.subtotalAmount.amount) : localTotal;
+  const currency = cartCost?.subtotalAmount.currencyCode ?? items[0]?.price.currencyCode ?? "";
 
   useEffect(() => { if (open) syncCart(); }, [open, syncCart]);
 
