@@ -52,7 +52,7 @@ export function CartDrawer() {
           ) : (
             <>
               <div className="flex-1 overflow-y-auto pr-2 min-h-0">
-                <div className="space-y-4">
+                <div className="space-y-4 pb-4">
                   {paidItems.map((item) => (
                     <div key={item.variantId} className="flex gap-4 p-2 border border-border rounded-md bg-card">
                       <div className="w-16 h-16 bg-secondary/40 rounded-md overflow-hidden flex-shrink-0">
@@ -82,9 +82,11 @@ export function CartDrawer() {
                     </div>
                   ))}
                 </div>
+                <div className="pt-4">
+                  <FreeGiftPicker />
+                </div>
               </div>
               <div className="flex-shrink-0 space-y-4 pt-4 border-t bg-background">
-                <FreeGiftPicker />
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-semibold">Subtotal</span>
                   <span className="text-xl font-bold text-primary">{currency} {totalPrice.toFixed(2)}</span>
