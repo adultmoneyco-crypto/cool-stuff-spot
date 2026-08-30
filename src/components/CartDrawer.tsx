@@ -82,9 +82,11 @@ export function CartDrawer() {
                     </div>
                   ))}
                 </div>
+                <div className="pt-4">
+                  <FreeGiftPicker />
+                </div>
               </div>
               <div className="flex-shrink-0 space-y-4 pt-4 border-t bg-background">
-                <FreeGiftPicker />
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-semibold">Subtotal</span>
                   <span className="text-xl font-bold text-primary">{currency} {totalPrice.toFixed(2)}</span>
