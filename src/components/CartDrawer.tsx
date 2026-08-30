@@ -52,7 +52,7 @@ export function CartDrawer() {
           ) : (
             <>
               <div className="flex-1 overflow-y-auto pr-2 min-h-0">
-                <div className="space-y-4">
+                <div className="space-y-4 pb-4">
                   {paidItems.map((item) => (
                     <div key={item.variantId} className="flex gap-4 p-2 border border-border rounded-md bg-card">
                       <div className="w-16 h-16 bg-secondary/40 rounded-md overflow-hidden flex-shrink-0">
