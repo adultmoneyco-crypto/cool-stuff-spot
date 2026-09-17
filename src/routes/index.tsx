@@ -12,6 +12,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { MessagesSquare, Truck, ShieldCheck } from "lucide-react";
 import { DiyBricksSection } from "@/components/DiyBricksGrid";
+import eventPosterAsset from "@/assets/AM_Event.webp.asset.json";
 
 const productsQueryOptions = queryOptions({
   queryKey: ["products"],
@@ -70,6 +71,54 @@ function DiyBricksPromoBanner() {
   );
 }
 
+function EventPromoBanner() {
+  return (
+    <section className="mx-auto max-w-6xl px-5 sm:px-6 pb-10 sm:pb-14">
+      <a
+        href="https://www.skillboxes.com/events/everything-chatpate-sbcoensn"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="View the sold-out Everything Chatpate event"
+        className="group grid overflow-hidden border border-border bg-secondary shadow-hard-lg transition hover:-translate-y-0.5 sm:grid-cols-[minmax(240px,0.72fr)_minmax(0,1.28fr)]"
+      >
+        <div className="min-w-0 bg-foreground">
+          <img
+            src={eventPosterAsset.url}
+            alt="Everything Chatpate event poster"
+            loading="lazy"
+            decoding="async"
+            className="mx-auto block aspect-[502/628] h-auto w-full max-w-[520px] object-contain sm:h-full sm:max-w-none"
+          />
+        </div>
+        <div className="flex min-w-0 flex-col justify-center p-6 sm:p-8 lg:p-10">
+          <span className="w-fit border border-border bg-destructive px-3 py-1.5 font-mono text-[12px] font-bold uppercase text-destructive-foreground shadow-hard-sm">
+            Sold out
+          </span>
+          <h2 className="mt-5 text-[30px] font-bold leading-tight sm:text-[38px]">
+            Everything Chatpate
+          </h2>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-[17px]">
+            Full Siyappa&apos;s Musical Masala meets The Abstract Room&apos;s Pop Culture Game Show.
+          </p>
+          <dl className="mt-6 grid gap-3 font-mono text-[13px] font-bold sm:grid-cols-2">
+            <div>
+              <dt className="text-muted-foreground">Date</dt>
+              <dd className="mt-1">5 September 2026</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Location</dt>
+              <dd className="mt-1">Kakapo, Delhi</dd>
+            </div>
+          </dl>
+          <span className="mt-7 inline-flex w-fit items-center border border-border bg-primary px-5 py-3 font-bold shadow-hard-sm transition group-hover:brightness-95">
+            View event →
+          </span>
+        </div>
+      </a>
+    </section>
+  );
+}
+
 function Home() {
   useCartSync();
   return (
@@ -79,6 +128,7 @@ function Home() {
         <Suspense fallback={<HeroFallback />}>
           <Hero />
         </Suspense>
+        <EventPromoBanner />
         <DiyBricksPromoBanner />
         <Suspense fallback={<ProductsLoading />}>
           <DiyBricks />
